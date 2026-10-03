@@ -83,7 +83,6 @@ public class DistanceMatrixBlockedParallel<T> implements IDistanceMatrix<T> {
 	});
 
 	private final List<? extends T> elements;
-	private final ToDoubleBiFunction<? super T, ? super T> underlyingDistanceMeasure;
 	private final Object[] elementArray;
 	private final Map<T, Integer> indices;
 	private final boolean symmetric;
@@ -131,7 +130,6 @@ public class DistanceMatrixBlockedParallel<T> implements IDistanceMatrix<T> {
 		this.elements = Objects.requireNonNull(elements, "elements");
 		Objects.requireNonNull(distanceMeasure, "distanceMeasure");
 
-		this.underlyingDistanceMeasure = distanceMeasure;
 		this.symmetric = symmetric;
 		this.parallel = parallel;
 
@@ -497,14 +495,6 @@ public class DistanceMatrixBlockedParallel<T> implements IDistanceMatrix<T> {
 	@Override
 	public double[][] getDistanceMatrix() {
 		return matrix;
-	}
-
-	/**
-	 * Returns the distance function this matrix was computed from. Useful for
-	 * distances involving elements that are not part of the matrix.
-	 */
-	public ToDoubleBiFunction<? super T, ? super T> getUnderlyingDistanceMeasure() {
-		return underlyingDistanceMeasure;
 	}
 
 	/**
