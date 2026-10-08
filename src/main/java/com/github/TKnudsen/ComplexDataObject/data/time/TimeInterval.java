@@ -9,7 +9,12 @@ import com.github.TKnudsen.ComplexDataObject.data.interval.NumberInterval;
  * Stores a start and an end time stamp.
  * </p>
  *
- * @version 1.05
+ * <p>
+ * Immutable, following {@link NumberInterval}: {@code setStartTime}/{@code
+ * setEndTime} are removed, as nothing in the workspace actually used them.
+ * </p>
+ *
+ * @version 1.06
  * @since 2016
  */
 public class TimeInterval extends NumberInterval {
@@ -34,16 +39,8 @@ public class TimeInterval extends NumberInterval {
 		return getStart().longValue();
 	}
 
-	public void setStartTime(long startTime) {
-		this.setStart(startTime);
-	}
-
 	public long getEndTime() {
 		return getEnd().longValue();
-	}
-
-	public void setEndTime(long endTime) {
-		this.setEnd(endTime);
 	}
 
 	@Override

@@ -1,12 +1,31 @@
 package com.github.TKnudsen.ComplexDataObject.data.interval;
 
+import java.util.Objects;
+
 /**
  * <p>
  * Stores a numerical interval defined by a start and an end value. The start
  * value must not be larger than the end value.
  * </p>
  *
- * @version 1.03
+ * <p>
+ * Immutable: {@code start} and {@code end} are set once, at construction.
+ * (Earlier versions exposed {@code setStart}/{@code setEnd}; a workspace-wide
+ * check found no real caller of either -- callers that change an interval, such
+ * as the zoom/pan handlers in infoVis, already build a new
+ * {@code NumberInterval} and fire an old/new change event rather than mutating
+ * one in place.) The protected no-arg constructor remains, for subclasses and
+ * de-serialization that construct via reflection and set the protected fields
+ * directly.
+ * </p>
+ *
+ * <p>
+ * {@code equals}/{@code hashCode} compare {@code start}, {@code end} and
+ * {@code name} together (an earlier version ignored {@code name} and compared
+ * via {@code hashCode()} equality rather than fields, both fixed here).
+ * </p>
+ *
+ * @version 1.05
  * @since 2016
  */
 public class NumberInterval {
@@ -48,16 +67,8 @@ public class NumberInterval {
 		return start;
 	}
 
-	public void setStart(Number start) {
-		this.start = start;
-	}
-
 	public Number getEnd() {
 		return end;
-	}
-
-	public void setEnd(Number end) {
-		this.end = end;
 	}
 
 	@Override
@@ -67,6 +78,8 @@ public class NumberInterval {
 		hash = 29 * hash + start.hashCode();
 
 		hash = 29 * hash + end.hashCode();
+
+		hash = 29 * hash + (name == null ? 0 : name.hashCode());
 
 		return hash;
 	}
@@ -80,7 +93,7 @@ public class NumberInterval {
 			return false;
 
 		NumberInterval that = (NumberInterval) obj;
-		return this.hashCode() == that.hashCode();
+		return this.start.equals(that.start) && this.end.equals(that.end) && Objects.equals(this.name, that.name);
 	}
 
 	@Override
