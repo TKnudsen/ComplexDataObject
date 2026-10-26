@@ -24,6 +24,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
 import java.util.Iterator;
@@ -460,6 +462,11 @@ public final class BufferedImageTools {
 			return null;
 		}
 
+		if (!file.exists()) {
+			LOG.fine("BufferedImageTools.loadBufferedImage: file does not exist: " + file);
+			return null;
+		}
+
 		for (int attempt = 1; attempt <= MAX_IMAGE_LOAD_ATTEMPTS; attempt++) {
 			try {
 				BufferedImage img = ImageIO.read(file);
@@ -587,7 +594,18 @@ public final class BufferedImageTools {
 			FileTools.createParentDirectory(file);
 
 			BufferedImage toWrite = isJpegFormat(normalizedFormat) ? stripAlpha(image) : image;
-			boolean written = ImageIO.write(toWrite, normalizedFormat, file);
+
+			File tempFile = File.createTempFile(file.getName() + ".", ".tmp", file.getParentFile());
+			boolean written;
+			try {
+				written = ImageIO.write(toWrite, normalizedFormat, tempFile);
+				if (written)
+					Files.move(tempFile.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING,
+							StandardCopyOption.ATOMIC_MOVE);
+			} finally {
+				tempFile.delete();
+			}
+
 			if (!written)
 				LOG.warning("BufferedImageTools.saveImage: no ImageIO writer found for format \"" + normalizedFormat
 						+ "\".");

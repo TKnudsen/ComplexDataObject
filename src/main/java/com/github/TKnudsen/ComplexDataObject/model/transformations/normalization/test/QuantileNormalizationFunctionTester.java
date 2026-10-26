@@ -1,0 +1,56 @@
+package com.github.TKnudsen.ComplexDataObject.model.transformations.normalization.test;
+
+import java.util.ArrayList;
+import java.util.Collection;
+
+import com.github.TKnudsen.ComplexDataObject.model.transformations.normalization.QuantileNormalizationFunction;
+
+/**
+ * <p>
+ * Manual test/demo harness with a main method that exercises
+ * QuantileNormalizationFunction against a fixed sample of values, printing
+ * expected versus observed output for a series of query values.
+ * </p>
+ */
+public class QuantileNormalizationFunctionTester {
+
+	public static void main(String[] args) {
+
+		Collection<Number> values = new ArrayList<>();
+
+		values.add(1.0);
+		values.add(1.0);
+		values.add(1.1);
+		values.add(1.2);
+		values.add(1.3);
+		values.add(1.3);
+		values.add(1.3);
+		values.add(1.3);
+		values.add(1.4);
+		values.add(1.4);
+		values.add(2.0);
+
+		QuantileNormalizationFunction quantileNormalizationFunction = new QuantileNormalizationFunction(values);
+
+		System.out.println("Testing the QuantilesNormalizationFunction with value 0.0. Expected output: 0.0, obseved: "
+				+ quantileNormalizationFunction.apply(0.0));
+
+		System.out.println("Testing the QuantilesNormalizationFunction with value 1.0. Expected output: 0.0, obseved: "
+				+ quantileNormalizationFunction.apply(1.0));
+
+		System.out.println("Testing the QuantilesNormalizationFunction with value 1.3. Expected output: 0.55, obseved: "
+				+ quantileNormalizationFunction.apply(1.3));
+
+		System.out
+				.println("Testing the QuantilesNormalizationFunction with value 1.33. Expected output: 0.75, obseved: "
+						+ quantileNormalizationFunction.apply(1.33));
+
+		System.out.println("Testing the QuantilesNormalizationFunction with value 2.0. Expected output: 1.0, obseved: "
+				+ quantileNormalizationFunction.apply(2.0));
+
+		System.out.println("Testing the QuantilesNormalizationFunction with value 3.0. Expected output: 1.0, obseved: "
+				+ quantileNormalizationFunction.apply(3.0));
+
+	}
+
+}

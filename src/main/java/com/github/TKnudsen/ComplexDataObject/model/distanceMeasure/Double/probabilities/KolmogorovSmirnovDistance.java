@@ -2,7 +2,6 @@ package com.github.TKnudsen.ComplexDataObject.model.distanceMeasure.Double.proba
 
 import org.apache.commons.math3.exception.NullArgumentException;
 import org.apache.commons.math3.exception.util.LocalizedFormats;
-
 import org.apache.commons.math3.stat.inference.KolmogorovSmirnovTest;
 
 import com.github.TKnudsen.ComplexDataObject.model.distanceMeasure.Double.DoubleDistanceMeasure;
