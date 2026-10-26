@@ -359,6 +359,132 @@ public class SQLTableSelector {
 		}
 	}
 
+	// =========================================================================
+	// Streaming / row-consumption reads (added 2026 - traceable extension)
+	//
+	// A memory-bounded alternative to the materializing selects above, for the
+	// few HEAVY reads (full universe x long history, or a whole wide table)
+	// where the caller can consume rows incrementally - e.g. building a time
+	// series or an aggregate as rows arrive - instead of holding the entire
+	// result (and the driver's full buffer) in the heap at once.
+	//
+	// Opt-in: every existing select above is unchanged, so the hundreds of small
+	// lookups across the framework keep their simple, fully-materializing path;
+	// only the heavy readers (e.g. ScoresSQL score/rank histories, TimeSeriesSQL
+	// price histories) are wired to this seam. See the per-method javadoc.
+	// =========================================================================
+
+	/** Consumes one query's {@link ResultSet}, iterating it; used by {@link #streamQuery}. */
+	@FunctionalInterface
+	public interface ResultSetConsumer {
+		void accept(ResultSet resultSet) throws SQLException;
+	}
+
+	/** Consumes one result row as an ordered list of column values; used by {@link #streamColumnsFromTable}. */
+	@FunctionalInterface
+	public interface RowConsumer {
+		void accept(List<Object> row) throws SQLException;
+	}
+
+	/**
+	 * Runs a read-only query with a server-side cursor and hands the {@link ResultSet} to {@code consumer}
+	 * to iterate, so only {@code fetchSize} rows are buffered in the driver at a time instead of the whole
+	 * result. This is the memory-bounded counterpart to the materializing selects in this class; use it for
+	 * large reads whose rows can be consumed incrementally.
+	 *
+	 * <p>
+	 * This method OWNS the connection's transaction for the duration of the read: PostgreSQL only honors a
+	 * fetch size when autocommit is off, so this turns autocommit off, runs the query, commits, and restores
+	 * the previous autocommit state in a {@code finally} (pool connections are reused, so leaving autocommit
+	 * off would corrupt the next borrower). It must therefore be called on a connection that is NOT already
+	 * inside a caller-owned transaction - the stocks framework's readers each take a fresh pooled connection,
+	 * which satisfies this. Any DDL (e.g. index creation) must be done BEFORE calling this, while autocommit
+	 * is still on; the result set is fully consumed and closed before the commit.
+	 * </p>
+	 *
+	 * @param conn      a connection not already in a caller-owned transaction
+	 * @param query     the SQL to execute
+	 * @param fetchSize the cursor page size (rows buffered at once); a few thousand is typical
+	 * @param consumer  consumes the result set (iterates it); must not hold the rows beyond what it needs
+	 * @throws SQLException if the query or the consumer fails
+	 */
+	public static void streamQuery(Connection conn, String query, int fetchSize, ResultSetConsumer consumer)
+			throws SQLException {
+		Objects.requireNonNull(consumer, "consumer");
+		boolean previousAutoCommit = conn.getAutoCommit();
+		conn.setAutoCommit(false); // required for a PostgreSQL server-side cursor; MySQL streams regardless
+		try (Statement stmt = conn.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)) {
+			stmt.setFetchSize(fetchSize); // must be set before executeQuery, else the driver fetches all at once
+			try (ResultSet resultSet = stmt.executeQuery(query)) {
+				consumer.accept(resultSet);
+			}
+			conn.commit(); // end the read transaction cleanly so the snapshot/locks are released promptly
+		} catch (SQLException | RuntimeException error) {
+			try {
+				conn.rollback();
+			} catch (SQLException ignore) {
+				// the original error is more informative; surface it
+			}
+			throw error;
+		} finally {
+			conn.setAutoCommit(previousAutoCommit); // restore state for the next user of this pooled connection
+		}
+	}
+
+	/**
+	 * Streaming counterpart of {@link #selectColumnsFromTable}: selects the same columns (optionally filtered
+	 * and ordered) but delivers each row to {@code consumer} as it is read from a server-side cursor, so the
+	 * full result is never materialized here. The index that {@code where}/{@code orderAttribute} would use is
+	 * ensured first (while autocommit is still on, since that may create it), then the rows stream under
+	 * {@link #streamQuery}. Each row is an ordered list of the selected column values, exactly as the
+	 * materializing variant's inner lists.
+	 *
+	 * @param conn           a connection not already in a caller-owned transaction
+	 * @param schema         the schema (part of the connection for PostgreSQL)
+	 * @param tableName      the table to read
+	 * @param columns        the columns to select, in order; null/empty selects all
+	 * @param where          an optional WHERE clause (without the keyword), or null
+	 * @param orderAttribute an optional ORDER BY column, or null
+	 * @param order          the sort order when {@code orderAttribute} is set
+	 * @param fetchSize      the cursor page size
+	 * @param consumer       receives each row's column values in order
+	 * @throws SQLException if the query or the consumer fails
+	 */
+	public static void streamColumnsFromTable(Connection conn, String schema, String tableName, List<String> columns,
+			String where, String orderAttribute, Order order, int fetchSize, RowConsumer consumer) throws SQLException {
+		Objects.requireNonNull(tableName);
+		Objects.requireNonNull(consumer, "consumer");
+
+		boolean postgreSQL = PostgreSQL.isPostgreSQLConnection(conn);
+		String schemaAndTable = postgreSQL ? PostgreSQL.schemaAndTableName(schema, tableName) : tableName;
+
+		StringBuilder query = new StringBuilder("SELECT ");
+		if (columns != null && !columns.isEmpty()) {
+			for (String column : columns)
+				query.append(postgreSQL ? PostgreSQL.quotationsForAttribute(column) + "," : "`" + column + "`,");
+			query.setLength(query.length() - 1);
+		} else
+			query.append("*");
+		query.append(" FROM `").append(schemaAndTable).append("`");
+		if (where != null)
+			query.append(" WHERE ").append(where);
+		if (orderAttribute != null)
+			query.append(" ORDER BY `").append(orderAttribute).append("` ").append(order.name());
+		String sql = postgreSQL ? PostgreSQL.replaceMySQLQuotes(query.toString()) : query.toString();
+
+		// Ensure the index BEFORE the cursor transaction: index creation is DDL and must not run inside it.
+		SQLTableIndex.ensureIndexForWhereClause(conn, schema, tableName, where, orderAttribute);
+
+		streamQuery(conn, sql, fetchSize, resultSet -> {
+			ResultSetInterpreter.ResultSetDescriptor desc = ResultSetInterpreter.createExtractors(resultSet, false);
+			while (resultSet.next()) {
+				LinkedHashMap<String, Object> map = ResultSetInterpreter.interpreteResultSetRow(resultSet,
+						desc.getColumnNames(), desc.getExtractors());
+				consumer.accept(new ArrayList<>(map.values()));
+			}
+		});
+	}
+
 	/**
 	 * selects all tables in a database for a given schema
 	 * 
