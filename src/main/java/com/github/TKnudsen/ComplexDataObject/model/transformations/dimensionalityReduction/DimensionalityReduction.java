@@ -3,12 +3,12 @@ package com.github.TKnudsen.ComplexDataObject.model.transformations.dimensionali
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import com.github.TKnudsen.ComplexDataObject.data.features.numericalData.NumericalFeature;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.LinkedHashMap;
 import java.util.function.ToDoubleBiFunction;
 
+import com.github.TKnudsen.ComplexDataObject.data.features.numericalData.NumericalFeature;
 import com.github.TKnudsen.ComplexDataObject.data.features.numericalData.NumericalFeatureVector;
 import com.github.TKnudsen.ComplexDataObject.model.processors.complexDataObject.DataTransformationCategory;
 
@@ -56,7 +56,7 @@ public abstract class DimensionalityReduction<X> implements IDimensionalityReduc
 			throw new NullPointerException("mapping is null: dimensionality-reduction model not calculated yet?");
 
 		if (getMapping().get(inputObject) != null)
-			return Arrays.asList(new NumericalFeatureVector[] { getMapping().get(inputObject) });
+			return Arrays.asList(new NumericalFeatureVector[]{getMapping().get(inputObject)});
 
 		List<X> lst = new ArrayList<>();
 		lst.add(inputObject);
@@ -87,21 +87,24 @@ public abstract class DimensionalityReduction<X> implements IDimensionalityReduc
 				output.add(projected);
 				if (projected == null)
 					System.err.println(
-						"DimensionalityReduction: input object identified that was not used for model building. null value added.");
+							"DimensionalityReduction: input object identified that was not used for model building. null value added.");
 			}
 
 		return output;
 	}
 
 	/**
-	 * Interpolates an unseen input from up to four fitted neighbors when a
-	 * distance measure is available. Native transform implementations (such as
-	 * PCA) override the public transform method and retain their own behavior.
-	 * Fitted coordinates and the training mapping are not modified.
+	 * Interpolates an unseen input from up to four fitted neighbors when a distance
+	 * measure is available. Native transform implementations (such as PCA) override
+	 * the public transform method and retain their own behavior. Fitted coordinates
+	 * and the training mapping are not modified.
 	 *
-	 * @param inputObject unseen input in the model's original domain
-	 * @return independent interpolated vector, or null if interpolation is unavailable
-	 * @throws IllegalArgumentException if a distance is negative or nonfinite
+	 * @param inputObject
+	 *            unseen input in the model's original domain
+	 * @return independent interpolated vector, or null if interpolation is
+	 *         unavailable
+	 * @throws IllegalArgumentException
+	 *             if a distance is negative or nonfinite
 	 */
 	private NumericalFeatureVector projectUnseen(X inputObject) {
 		if (distanceMeasure == null || getMapping().isEmpty()) {
@@ -123,7 +126,8 @@ public abstract class DimensionalityReduction<X> implements IDimensionalityReduc
 		for (int i = 0; i < Math.min(4, neighbors.size()); i++) {
 			X reference = neighbors.get(i);
 			double distance = distances.get(reference);
-			double weight = minimum == 0.0 ? (distance == 0.0 ? 1.0 : 0.0)
+			double weight = minimum == 0.0
+					? (distance == 0.0 ? 1.0 : 0.0)
 					: Math.pow(minimum / distance, 2);
 			double[] position = getMapping().get(reference).getVector();
 			for (int d = 0; d < coordinates.length; d++) {

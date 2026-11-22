@@ -18,11 +18,10 @@ import com.github.TKnudsen.ComplexDataObject.model.tools.MathFunctions;
 
 /**
  * <p>
- * Little helpers for ComplexDataContainers. Note that
- * ComplexDataContainer is now more powerful: it has a primaryKeyAttribute
- * extension that shall be used if the primary key attribute is to be determined
- * explicitly. Also, new constructors are available, making several methods here
- * obsolete.
+ * Little helpers for ComplexDataContainers. Note that ComplexDataContainer is
+ * now more powerful: it has a primaryKeyAttribute extension that shall be used
+ * if the primary key attribute is to be determined explicitly. Also, new
+ * constructors are available, making several methods here obsolete.
  * </p>
  *
  * @version 1.07
@@ -82,7 +81,7 @@ public class ComplexDataContainers {
 	public static ComplexDataContainer createComplexDataContainer(ComplexDataObject cdo) {
 		Objects.requireNonNull(cdo);
 
-		return new ComplexDataContainer(Arrays.asList(new ComplexDataObject[] { cdo }));
+		return new ComplexDataContainer(Arrays.asList(new ComplexDataObject[]{cdo}));
 
 	}
 
@@ -95,7 +94,7 @@ public class ComplexDataContainers {
 		Objects.requireNonNull(cdo);
 		Objects.requireNonNull(primaryKeyAttribute);
 
-		return new ComplexDataContainer(Arrays.asList(new ComplexDataObject[] { cdo }), primaryKeyAttribute);
+		return new ComplexDataContainer(Arrays.asList(new ComplexDataObject[]{cdo}), primaryKeyAttribute);
 
 	}
 
@@ -110,12 +109,12 @@ public class ComplexDataContainers {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param containers
-	 * @param primaryAttribute the attribute that is supposed to be contained in any
-	 *                         container. will be used as a basis for identifying
-	 *                         and merging ComplexDataObjects within individual
-	 *                         containers.
+	 * @param primaryAttribute
+	 *            the attribute that is supposed to be contained in any container.
+	 *            will be used as a basis for identifying and merging
+	 *            ComplexDataObjects within individual containers.
 	 * @return new ComplexDataContainer. Schema information of old containers gets
 	 *         lost.
 	 */
@@ -125,16 +124,15 @@ public class ComplexDataContainers {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param containers
-	 * @param primaryAttribute               the attribute that is supposed to be
-	 *                                       contained in any container. will be
-	 *                                       used as a basis for identifying and
-	 *                                       merging ComplexDataObjects within
-	 *                                       individual containers.
-	 * @param removeSourceContainerListeners option to remove listeners to old
-	 *                                       containers. Useful if the plan is to
-	 *                                       only continue with the new merger.
+	 * @param primaryAttribute
+	 *            the attribute that is supposed to be contained in any container.
+	 *            will be used as a basis for identifying and merging
+	 *            ComplexDataObjects within individual containers.
+	 * @param removeSourceContainerListeners
+	 *            option to remove listeners to old containers. Useful if the plan
+	 *            is to only continue with the new merger.
 	 * @return new ComplexDataContainer. Schema information of old containers gets
 	 *         lost.
 	 */
@@ -163,24 +161,24 @@ public class ComplexDataContainers {
 		for (String attributeValue : objects.keySet())
 			mergedCDOs.add(ComplexDataObjects.merge(objects.get(attributeValue), !removeSourceContainerListeners));
 
-		//already done with ComplexDataObjects.merge 
-//		if (removeSourceContainerListeners)
-//			for (ComplexDataObject cdo : mergedCDOs)
-//				for (ComplexDataContainer container : containers)
-//					cdo.removeComplexDataObjectListener(container);
+		// already done with ComplexDataObjects.merge
+		// if (removeSourceContainerListeners)
+		// for (ComplexDataObject cdo : mergedCDOs)
+		// for (ComplexDataContainer container : containers)
+		// cdo.removeComplexDataObjectListener(container);
 
 		return new ComplexDataContainer(mergedCDOs, primaryAttribute);
 	}
 
 	/**
-	 * 
+	 *
 	 * Removes the ComplexDataContainer as a listener from the ComplexDataObjects it
 	 * contains.
-	 * 
+	 *
 	 * Very useful if a ComplexDataContainer is at the end of life, wants to go into
 	 * the garbage container, but can't, due to the references from the
 	 * ComplexDataObjects to their listening container.
-	 * 
+	 *
 	 * @param container
 	 */
 	public static void removeAsListener(ComplexDataContainer container) {
@@ -190,7 +188,7 @@ public class ComplexDataContainers {
 
 	/**
 	 * creates a map with the ID attribute of ComplexDataObjects as key.
-	 * 
+	 *
 	 * @deprecated uses the ID attribute of ComplexDataObjects that was replaced by
 	 *             a dynamic primary key concept. Those primary keys do not need to
 	 *             be of type Long any more.
@@ -201,52 +199,6 @@ public class ComplexDataContainers {
 		return DataContainers.getAttributeValues(container, attribute);
 	}
 
-//	/**
-//	 * Retrieves the collection of vales for a particular attribute as a string
-//	 * representation. Handy for categorical data.
-//	 * 
-//	 * @param container
-//	 * @param attribute
-//	 * @param skipNull   do not return null values
-//	 * @param skipEmpty  do not return empty values
-//	 * @param saveMemory one-time computation without storing the values in the
-//	 *                   container
-//	 * @return
-//	 */
-//	public static Collection<String> getAttributeValuesCategorical(ComplexDataContainer container, String attribute,
-//			boolean skipNull, boolean skipEmpty, boolean saveMemory) {
-//		Objects.requireNonNull(container);
-//		if (container.isNumeric(attribute))
-//			throw new IllegalArgumentException(
-//					"ComplexDataContainers.getAttributeValueCategories does not work for numerical attributes "
-//							+ attribute);
-//
-//		Collection<Object> values = new ArrayList<Object>(container.size());
-//		if (saveMemory) {
-//			Iterator<ComplexDataObject> iterator = container.iterator();
-//			while (iterator.hasNext()) {
-//				ComplexDataObject o = iterator.next();
-//				values.add(o.getAttribute(attribute));
-//			}
-//		} else
-//			values = container.getAttributeValueCollection(attribute);
-//
-//		List<String> v = new ArrayList<String>(values.size());
-//		for (Object o : values) {
-//			if (skipNull && o == null)
-//				continue;
-//
-//			String s = Parsers.parseString(o);
-//
-//			if (Parsers.isMissingValue(s))
-//				continue;
-//
-//			v.add(s);
-//
-//		}
-//		return v;
-//	}
-
 	/**
 	 * Retrieves attribute values as strings. Designed for categorical data.
 	 *
@@ -254,14 +206,20 @@ public class ComplexDataContainers {
 	 * Mirrors the contract of {@code collectNumerical}: supports key set filtering,
 	 * a single-pass implementation, and consistent null/missing handling.
 	 *
-	 * @param container    source container, must not be null
-	 * @param attribute    attribute name, must not be null
-	 * @param keysetOrNull if non-null, only objects whose primary key is in this
-	 *                     set are included
-	 * @param skipNull     exclude null values (before string conversion)
-	 * @param skipEmpty    exclude empty-string and missing-value results
-	 * @param saveMemory   iterate directly instead of using the container's cached
-	 *                     attribute-value collection
+	 * @param container
+	 *            source container, must not be null
+	 * @param attribute
+	 *            attribute name, must not be null
+	 * @param keysetOrNull
+	 *            if non-null, only objects whose primary key is in this set are
+	 *            included
+	 * @param skipNull
+	 *            exclude null values (before string conversion)
+	 * @param skipEmpty
+	 *            exclude empty-string and missing-value results
+	 * @param saveMemory
+	 *            iterate directly instead of using the container's cached
+	 *            attribute-value collection
 	 * @return list of string values in encounter order
 	 */
 	public static List<String> getAttributeValuesCategorical(ComplexDataContainer container, String attribute,
@@ -330,50 +288,52 @@ public class ComplexDataContainers {
 		out.add(s);
 	}
 
-//	/**
-//	 * Retrieves the collection of vales for a particular attribute as a numeric
-//	 * representation. Handy for numerical data.
-//	 * 
-//	 * @param container
-//	 * @param attribute
-//	 * @param skipNull   do not return null values
-//	 * @param skipNaN    do not return NaN values
-//	 * @param saveMemory one-time computation without storing the values in the
-//	 *                   container
-//	 * @return
-//	 */
-//	public static Collection<Number> getAttributeValuesNumerical(ComplexDataContainer container, String attribute,
-//			boolean skipNull, boolean skipNaN, boolean saveMemory) {
-//		Objects.requireNonNull(container);
-//		if (!container.isNumeric(attribute))
-//			throw new IllegalArgumentException(
-//					"ComplexDataContainers.getAttributeValueCategories does not work for non-numerical attributes "
-//							+ attribute);
-//
-//		Collection<Object> values = new ArrayList<Object>(container.size());
-//		if (saveMemory) {
-//			Iterator<ComplexDataObject> iterator = container.iterator();
-//			while (iterator.hasNext()) {
-//				ComplexDataObject o = iterator.next();
-//				values.add(o.getAttribute(attribute));
-//			}
-//		} else
-//			values = container.getAttributeValueCollection(attribute);
-//
-//		List<Number> v = new ArrayList<Number>(values.size());
-//		for (Object o : values) {
-//			if (skipNull && o == null)
-//				continue;
-//
-//			Double d = Parsers.parseDouble(o);
-//			if (skipNaN && Double.isNaN(d))
-//				continue;
-//
-//			v.add(d);
-//		}
-//
-//		return v;
-//	}
+	// /**
+	// * Retrieves the collection of vales for a particular attribute as a numeric
+	// * representation. Handy for numerical data.
+	// *
+	// * @param container
+	// * @param attribute
+	// * @param skipNull do not return null values
+	// * @param skipNaN do not return NaN values
+	// * @param saveMemory one-time computation without storing the values in the
+	// * container
+	// * @return
+	// */
+	// public static Collection<Number>
+	// getAttributeValuesNumerical(ComplexDataContainer container, String attribute,
+	// boolean skipNull, boolean skipNaN, boolean saveMemory) {
+	// Objects.requireNonNull(container);
+	// if (!container.isNumeric(attribute))
+	// throw new IllegalArgumentException(
+	// "ComplexDataContainers.getAttributeValueCategories does not work for
+	// non-numerical attributes "
+	// + attribute);
+	//
+	// Collection<Object> values = new ArrayList<Object>(container.size());
+	// if (saveMemory) {
+	// Iterator<ComplexDataObject> iterator = container.iterator();
+	// while (iterator.hasNext()) {
+	// ComplexDataObject o = iterator.next();
+	// values.add(o.getAttribute(attribute));
+	// }
+	// } else
+	// values = container.getAttributeValueCollection(attribute);
+	//
+	// List<Number> v = new ArrayList<Number>(values.size());
+	// for (Object o : values) {
+	// if (skipNull && o == null)
+	// continue;
+	//
+	// Double d = Parsers.parseDouble(o);
+	// if (skipNaN && Double.isNaN(d))
+	// continue;
+	//
+	// v.add(d);
+	// }
+	//
+	// return v;
+	// }
 
 	/**
 	 * Retrieves the collection of values for a particular attribute as a numeric
@@ -381,10 +341,12 @@ public class ComplexDataContainers {
 	 *
 	 * @param container
 	 * @param attribute
-	 * @param skipNull   do not return null values
-	 * @param skipNaN    do not return NaN values
-	 * @param saveMemory one-time computation without storing the values in the
-	 *                   container
+	 * @param skipNull
+	 *            do not return null values
+	 * @param skipNaN
+	 *            do not return NaN values
+	 * @param saveMemory
+	 *            one-time computation without storing the values in the container
 	 * @return numeric values (Double), filtered as requested
 	 */
 	public static double[] getAttributeValuesNumerical(ComplexDataContainer container, String attribute,
@@ -399,12 +361,15 @@ public class ComplexDataContainers {
 	 *
 	 * @param container
 	 * @param attribute
-	 * @param keyset     external set of keys, interpreted as values of
-	 *                   container.getKeyAttribute()
-	 * @param skipNull   do not return null values
-	 * @param skipNaN    do not return NaN values
-	 * @param saveMemory one-time computation without storing the values in the
-	 *                   container
+	 * @param keyset
+	 *            external set of keys, interpreted as values of
+	 *            container.getKeyAttribute()
+	 * @param skipNull
+	 *            do not return null values
+	 * @param skipNaN
+	 *            do not return NaN values
+	 * @param saveMemory
+	 *            one-time computation without storing the values in the container
 	 * @return numeric values (Double) for the selected subset
 	 */
 	public static double[] getAttributeValuesNumerical(ComplexDataContainer container, String attribute,
@@ -540,7 +505,7 @@ public class ComplexDataContainers {
 
 	/**
 	 * returns the missing value rate of an attribute in the container.
-	 * 
+	 *
 	 * @param container
 	 * @param attribute
 	 * @param saveMemory
@@ -567,7 +532,7 @@ public class ComplexDataContainers {
 
 	/**
 	 * Convenient method to convert from a set of Object to a set of String
-	 * 
+	 *
 	 * @param container
 	 * @return
 	 */
@@ -582,7 +547,7 @@ public class ComplexDataContainers {
 
 	/**
 	 * Convenient method to convert from a set of Object to a set of Long
-	 * 
+	 *
 	 * @param container
 	 * @return
 	 */
@@ -600,8 +565,10 @@ public class ComplexDataContainers {
 	 * contained in the given set. Objects with a primary key not present in
 	 * {@code primaryKeys} are removed from the container in-place.
 	 *
-	 * @param container   the container to reduce, must not be null
-	 * @param primaryKeys the primary keys to retain, must not be null
+	 * @param container
+	 *            the container to reduce, must not be null
+	 * @param primaryKeys
+	 *            the primary keys to retain, must not be null
 	 */
 	public static void reduceToKeySet(ComplexDataContainer container, Collection<?> primaryKeys) {
 		Objects.requireNonNull(container, "container must not be null");
@@ -626,8 +593,10 @@ public class ComplexDataContainers {
 	 * key is present in {@code primaryKeys}. The original container is not
 	 * modified.
 	 *
-	 * @param container   source container, must not be null
-	 * @param primaryKeys primary keys to retain, must not be null
+	 * @param container
+	 *            source container, must not be null
+	 * @param primaryKeys
+	 *            primary keys to retain, must not be null
 	 * @return new ComplexDataContainer with the matching objects, preserving the
 	 *         original primaryKeyAttribute
 	 */
