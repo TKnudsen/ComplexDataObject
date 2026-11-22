@@ -5,18 +5,18 @@ import java.util.Set;
 
 /**
  * <p>
- * Persists, per canonical attribute key, either a pair of clamp percentile
- * bounds or an explicit "do not clamp this" marker. Backs {@link
- * PercentileClampingProcessor} and is what a human-in-the-loop curation tool
- * would edit.
+ * Persists, per canonical attribute key, either a pair of percentile or
+ * absolute clamp bounds or an explicit "do not clamp this" marker. Backs
+ * {@link PercentileClampingProcessor} and is what a human-in-the-loop curation
+ * tool would edit.
  * </p>
  *
  * <p>
- * "Canonical key" deliberately does not have to be the exact attribute name
- * as it appears in a container -- {@link PercentileClampingProcessor} maps a
- * concrete attribute name to a canonical key via an injectable normalizer
- * (see its constructor), so that e.g. many differently-suffixed variants of
- * one underlying metric can share one entry here.
+ * "Canonical key" deliberately does not have to be the exact attribute name as
+ * it appears in a container -- {@link PercentileClampingProcessor} maps a
+ * concrete attribute name to a canonical key via an injectable normalizer (see
+ * its constructor), so that e.g. many differently-suffixed variants of one
+ * underlying metric can share one entry here.
  * </p>
  *
  * @version 1.0

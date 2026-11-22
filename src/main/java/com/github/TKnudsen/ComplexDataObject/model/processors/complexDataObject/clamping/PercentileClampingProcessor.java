@@ -20,47 +20,47 @@ import com.github.TKnudsen.ComplexDataObject.model.tools.StatisticsSupport;
 
 /**
  * <p>
- * Percentile-clamps (suppresses outliers in) whichever attributes of a
- * container are registered in a {@link ClampConfigurationStore}, driven
- * entirely by that configuration rather than by any attribute list baked
- * into source code.
+ * Clamps outliers using percentile rules or explicit absolute bounds in
+ * whichever attributes of a container are registered in a
+ * {@link ClampConfigurationStore}, driven entirely by that configuration rather
+ * than by any attribute list baked into source code.
  * </p>
  *
  * <p>
- * Not tied to any particular container or attribute-naming scheme: a
- * container attribute is looked up in the store under its <i>canonical
- * key</i>, produced by the {@code keyNormalizer} given at construction --
- * the identity function for a container whose attribute names already match
- * the store 1:1, or something that collapses many concrete names onto one
- * shared key (e.g. stripping a generated suffix) for a container that
- * doesn't. Every attribute whose canonical key is neither registered nor
- * marked ignored is reported via {@code LOG.warning}, making configuration
- * gaps visible without stopping execution.
+ * Not tied to any particular container or attribute-naming scheme: a container
+ * attribute is looked up in the store under its <i>canonical key</i>, produced
+ * by the {@code keyNormalizer} given at construction -- the identity function
+ * for a container whose attribute names already match the store 1:1, or
+ * something that collapses many concrete names onto one shared key (e.g.
+ * stripping a generated suffix) for a container that doesn't. Every attribute
+ * whose canonical key is neither registered nor marked ignored is reported via
+ * {@code LOG.warning}, making configuration gaps visible without stopping
+ * execution.
  * </p>
  *
  * <p>
  * An optional {@code skipAttribute} predicate, given at construction, lets a
- * caller exclude a whole category of attributes from clamping and from the
- * gap warning entirely -- e.g. a caller whose attribute names carry an
- * uncertainty marker (a standard deviation accompanying a point estimate) may
- * want those skipped outright, since clamping them against the point
- * estimate's own bounds would be meaningless. Defaults to never skipping
- * anything.
+ * caller exclude a whole category of attributes from clamping and from the gap
+ * warning entirely -- e.g. a caller whose attribute names carry an uncertainty
+ * marker (a standard deviation accompanying a point estimate) may want those
+ * skipped outright, since clamping them against the point estimate's own bounds
+ * would be meaningless. Defaults to never skipping anything.
  * </p>
  *
  * <p>
- * A {@code priorityKeySet} of item primary keys is monitored during
- * clamping. If any priority item is affected by clamping, a warning is
- * logged -- a high count suggests the bounds for that attribute may need
- * recalibration.
+ * A {@code priorityKeySet} of item primary keys is monitored during clamping. A
+ * warning is logged when the combined count of lower- and upper-clamped
+ * priority items exceeds the configured absolute threshold (default: 1 per
+ * attribute). This threshold controls diagnostics only; it does not change the
+ * clamping bounds or prevent clamping.
  * </p>
  *
  * <p>
  * {@link #onBeforeClamp(ComplexDataContainer, String, StatisticsSupport)} and
- * {@link #onPriorityItemsAffected(ComplexDataContainer, String,
- * StatisticsSupport, int)} are no-op extension points a subclass can
- * override to add e.g. a visualization step -- this class itself has no
- * opinion on how (or whether) to visualize a distribution.
+ * {@link #onPriorityItemsAffected(ComplexDataContainer, String, StatisticsSupport, int)}
+ * are no-op extension points a subclass can override to add e.g. a
+ * visualization step -- this class itself has no opinion on how (or whether) to
+ * visualize a distribution.
  * </p>
  *
  * @version 1.0
@@ -70,6 +70,10 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 
 	private static final Logger LOG = Logger.getLogger(PercentileClampingProcessor.class.getName());
 
+	/** Default maximum affected priority items per attribute before warning. */
+	public static final int DEFAULT_PRIORITY_AFFECTED_WARNING_THRESHOLD = 1;
+
+	private final int priorityAffectedWarningThreshold;
 	private final ClampConfigurationStore store;
 	private final UnaryOperator<String> keyNormalizer;
 	private final Predicate<String> skipAttribute;
@@ -83,6 +87,20 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 		this(store, UnaryOperator.identity(), attribute -> false, priorityKeySet);
 	}
 
+	/**
+	 * @param store
+	 *            clamp configuration
+	 * @param priorityKeySet
+	 *            priority items to monitor
+	 * @param priorityAffectedWarningThreshold
+	 *            nonnegative absolute count allowed per attribute before warning;
+	 *            zero warns for any affected priority item
+	 */
+	public PercentileClampingProcessor(ClampConfigurationStore store, Set<String> priorityKeySet,
+			int priorityAffectedWarningThreshold) {
+		this(store, UnaryOperator.identity(), attribute -> false, priorityKeySet, priorityAffectedWarningThreshold);
+	}
+
 	public PercentileClampingProcessor(ClampConfigurationStore store, UnaryOperator<String> keyNormalizer,
 			Set<String> priorityKeySet) {
 		this(store, keyNormalizer, attribute -> false, priorityKeySet);
@@ -90,11 +108,38 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 
 	public PercentileClampingProcessor(ClampConfigurationStore store, UnaryOperator<String> keyNormalizer,
 			Predicate<String> skipAttribute, Set<String> priorityKeySet) {
+		this(store, keyNormalizer, skipAttribute, priorityKeySet, DEFAULT_PRIORITY_AFFECTED_WARNING_THRESHOLD);
+	}
+
+	/**
+	 * Creates a processor with an explicit warning threshold. Clamping itself is
+	 * unchanged; diagnostics and the priority-affected hook run only when the
+	 * combined lower/upper affected count exceeds this threshold per attribute.
+	 *
+	 * @param store
+	 *            clamp configuration
+	 * @param keyNormalizer
+	 *            maps attribute names to configuration keys
+	 * @param skipAttribute
+	 *            attributes to exclude; null excludes none
+	 * @param priorityKeySet
+	 *            priority items to monitor; null monitors none
+	 * @param priorityAffectedWarningThreshold
+	 *            nonnegative absolute count allowed before warning; zero warns for
+	 *            any affected priority item
+	 * @throws IllegalArgumentException
+	 *             if the threshold is negative
+	 */
+	public PercentileClampingProcessor(ClampConfigurationStore store, UnaryOperator<String> keyNormalizer,
+			Predicate<String> skipAttribute, Set<String> priorityKeySet, int priorityAffectedWarningThreshold) {
+		if (priorityAffectedWarningThreshold < 0)
+			throw new IllegalArgumentException("PercentileClampingProcessor: warning threshold must not be negative");
 		if (store == null)
 			throw new IllegalArgumentException("PercentileClampingProcessor: store must not be null");
 		if (keyNormalizer == null)
 			throw new IllegalArgumentException("PercentileClampingProcessor: keyNormalizer must not be null");
 
+		this.priorityAffectedWarningThreshold = priorityAffectedWarningThreshold;
 		this.store = store;
 		this.keyNormalizer = keyNormalizer;
 		this.skipAttribute = skipAttribute == null ? attribute -> false : skipAttribute;
@@ -129,14 +174,14 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 				continue;
 			}
 
-			clampAttribute(container, bounds.get().getLowerPercentile(), bounds.get().getUpperPercentile(),
-					attribute);
+			clampAttribute(container, bounds.get(), attribute);
 		}
 	}
 
 	/**
-	 * Clamps the values of {@code attribute} to the [{@code minPercentile},
-	 * {@code maxPercentile}] range.
+	 * Clamps the values of {@code attribute} to the configured bounds. Existing
+	 * percentile rules use the same calculation as before; absolute rules retain
+	 * their fixed thresholds.
 	 *
 	 * <p>
 	 * When priority items are affected, a warning is logged with the count at the
@@ -144,13 +189,14 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 	 * bound -- providing enough information to judge whether re-calibration is
 	 * needed.
 	 *
-	 * @param container     the container to modify; must not be null
-	 * @param minPercentile lower bound percentile, in [0, 100]
-	 * @param maxPercentile upper bound percentile, in [0, 100]
-	 * @param attribute     the name of the attribute to clamp
+	 * @param container
+	 *            the container to modify; must not be null
+	 * @param bounds
+	 *            percentile or absolute rule
+	 * @param attribute
+	 *            the name of the attribute to clamp
 	 */
-	private void clampAttribute(ComplexDataContainer container, double minPercentile, double maxPercentile,
-			String attribute) {
+	private void clampAttribute(ComplexDataContainer container, ClampBounds bounds, String attribute) {
 
 		if (!container.containsAttribute(attribute))
 			return;
@@ -163,10 +209,14 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 		}
 
 		StatisticsSupport stats = new StatisticsSupport(validValues);
-		double lowerBound = stats.getPercentile(minPercentile);
-		double upperBound = stats.getPercentile(maxPercentile);
+		double[] resolved = bounds.resolve(stats);
+		double lowerBound = resolved[0];
+		double upperBound = resolved[1];
+		String lowerDescription = bounds.isAbsolute() ? "value" : "p" + bounds.getLowerPercentile();
+		String upperDescription = bounds.isAbsolute() ? "value" : "p" + bounds.getUpperPercentile();
 
-		LOG.fine("clampAttribute: '" + attribute + "' to [p" + minPercentile + "=" + lowerBound + ", p" + maxPercentile
+		LOG.fine("clampAttribute: '" + attribute + "' to [" + lowerDescription + "=" + lowerBound + ", "
+				+ upperDescription
 				+ "=" + upperBound + "]");
 
 		onBeforeClamp(container, attribute, stats);
@@ -199,7 +249,7 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 		}
 
 		int totalPriorityAffected = priorityLowerCount + priorityUpperCount;
-		if (totalPriorityAffected > 1) {
+		if (totalPriorityAffected > priorityAffectedWarningThreshold) {
 			String nl = System.lineSeparator();
 			StringBuilder warning = new StringBuilder();
 			warning.append("PercentileClampingProcessor: priority item(s) affected by clamping")
@@ -207,19 +257,20 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 
 			if (priorityLowerCount > 0) {
 				double avgOriginal = MathFunctions.round(priorityLowerValueSum / priorityLowerCount, 4);
-				warning.append("  lower bound (p").append(minPercentile).append(" = ")
+				warning.append("  lower bound (").append(lowerDescription).append(" = ")
 						.append(MathFunctions.round(lowerBound, 4)).append("): ").append(priorityLowerCount)
 						.append(" item(s) clamped").append(", avg original value = ").append(avgOriginal).append(nl);
 			}
 
 			if (priorityUpperCount > 0) {
 				double avgOriginal = MathFunctions.round(priorityUpperValueSum / priorityUpperCount, 4);
-				warning.append("  upper bound (p").append(maxPercentile).append(" = ")
+				warning.append("  upper bound (").append(upperDescription).append(" = ")
 						.append(MathFunctions.round(upperBound, 4)).append("): ").append(priorityUpperCount)
 						.append(" item(s) clamped").append(", avg original value = ").append(avgOriginal).append(nl);
 			}
 
 			warning.append("  total affected: ").append(totalPriorityAffected)
+					.append("; warning threshold: ").append(priorityAffectedWarningThreshold)
 					.append(" - consider recalibrating the bounds for this attribute.");
 
 			LOG.warning(warning.toString());
@@ -230,26 +281,25 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 
 	/**
 	 * Called once per clamped attribute, right after its bounds are computed but
-	 * before the container is modified. No-op by default; a subclass can
-	 * override this to add e.g. a distribution visualization for calibration
-	 * purposes.
+	 * before the container is modified. No-op by default; a subclass can override
+	 * this to add e.g. a distribution visualization for calibration purposes.
 	 */
 	protected void onBeforeClamp(ComplexDataContainer container, String attribute, StatisticsSupport stats) {
 	}
 
 	/**
-	 * Called once per clamped attribute, only when more than one priority item
-	 * was affected by clamping, right after the corresponding warning is
-	 * logged. No-op by default.
+	 * Called once per clamped attribute, only when the combined affected priority
+	 * count exceeds the configured warning threshold, after the warning is logged.
+	 * No-op by default.
 	 */
 	protected void onPriorityItemsAffected(ComplexDataContainer container, String attribute, StatisticsSupport stats,
 			int totalPriorityAffected) {
 	}
 
 	/**
-	 * Logs a fixed percentile breakdown of the given {@link StatisticsSupport}
-	 * for calibration purposes. Exposed to subclasses so an overridden
-	 * extension hook can reuse it.
+	 * Logs a fixed percentile breakdown of the given {@link StatisticsSupport} for
+	 * calibration purposes. Exposed to subclasses so an overridden extension hook
+	 * can reuse it.
 	 */
 	protected void logPercentileBreakdown(StatisticsSupport stats, String attribute, boolean extendedVersion) {
 		// Build the entire breakdown as a single message so that the Logger
@@ -286,6 +336,13 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 		}
 
 		LOG.info(msg);
+	}
+
+	/**
+	 * @return absolute affected-priority count allowed per attribute before warning
+	 */
+	public int getPriorityAffectedWarningThreshold() {
+		return priorityAffectedWarningThreshold;
 	}
 
 	/**
