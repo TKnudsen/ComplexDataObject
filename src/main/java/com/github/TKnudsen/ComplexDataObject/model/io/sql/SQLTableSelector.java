@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.logging.Logger;
 
 import com.github.TKnudsen.ComplexDataObject.data.complexDataObject.ComplexDataObject;
 
@@ -26,6 +27,8 @@ import com.github.TKnudsen.ComplexDataObject.data.complexDataObject.ComplexDataO
  */
 public class SQLTableSelector {
 
+	private static final Logger LOGGER = Logger.getLogger(SQLTableSelector.class.getName());
+
 	/**
 	 * if floats shall replace double. ugly solution to avoid propagating the
 	 * parameter through hundreds of methods calling SQLUtils.interpreteResultSet.
@@ -37,11 +40,13 @@ public class SQLTableSelector {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param conn
-	 * @param schema         where the table lives in
+	 * @param schema
+	 *            where the table lives in
 	 * @param tableName
-	 * @param orderAttribute can be null, then order will be ignored as well
+	 * @param orderAttribute
+	 *            can be null, then order will be ignored as well
 	 * @param order
 	 * @return List of ComplexDataObjects, parameterized with size such that the
 	 *         internal (Hash)Map does not need to be modified much.
@@ -54,19 +59,20 @@ public class SQLTableSelector {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param conn
-	 * @param schema                    where the table lives in
+	 * @param schema
+	 *            where the table lives in
 	 * @param tableName
-	 * @param orderAttribute            can be null, then order will be ignored as
-	 *                                  well
+	 * @param orderAttribute
+	 *            can be null, then order will be ignored as well
 	 * @param order
-	 * @param attributeCharacterization attributes with type information that are
-	 *                                  requested
+	 * @param attributeCharacterization
+	 *            attributes with type information that are requested
 	 * @return List of ComplexDataObjects, parameterized with size such that the
 	 *         internal (Hash)Map does not need to be modified much.
 	 * @throws SQLException
-	 * 
+	 *
 	 */
 	public static List<ComplexDataObject> selectAllFromTable(Connection conn, String schema, String tableName,
 			String orderAttribute, Order order, Map<String, Class<?>> attributeCharacterization) throws SQLException {
@@ -111,9 +117,11 @@ public class SQLTableSelector {
 	/**
 	 *
 	 * @param conn
-	 * @param schema         where the table lives in
+	 * @param schema
+	 *            where the table lives in
 	 * @param tableName
-	 * @param orderAttribute can be null, then order will be ignored as well
+	 * @param orderAttribute
+	 *            can be null, then order will be ignored as well
 	 * @param order
 	 * @return
 	 * @throws SQLException
@@ -128,7 +136,8 @@ public class SQLTableSelector {
 		String schemaAndTable = postgreSQL ? PostgreSQL.schemaAndTableName(schema, tableName) : tableName;
 
 		PreparedStatement preparedStatement = null;
-		String sql = (orderAttribute == null) ? "SELECT * FROM `" + schemaAndTable + "`"
+		String sql = (orderAttribute == null)
+				? "SELECT * FROM `" + schemaAndTable + "`"
 				: "SELECT * FROM `" + schemaAndTable + "` ORDER BY `" + orderAttribute + "` " + order.name();
 
 		if (postgreSQL)
@@ -140,15 +149,17 @@ public class SQLTableSelector {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param conn
-	 * @param schema         where the table lives in
+	 * @param schema
+	 *            where the table lives in
 	 * @param tableName
-	 * @param where          the WHERE condition (without WHERE). can be null.
-	 *                       example a) column name greater or equals'2012-12-25
-	 *                       00:00:00'. b) searchColumn equals 'searchQuery'. Make
-	 *                       sure to use ' where needed
-	 * @param orderAttribute can be null, then order will be ignored
+	 * @param where
+	 *            the WHERE condition (without WHERE). can be null. example a)
+	 *            column name greater or equals'2012-12-25 00:00:00'. b)
+	 *            searchColumn equals 'searchQuery'. Make sure to use ' where needed
+	 * @param orderAttribute
+	 *            can be null, then order will be ignored
 	 * @param order
 	 * @return List of ComplexDataObjects, parameterized with size such that the
 	 *         internal (Hash)Map does not need to be modified much.
@@ -161,19 +172,20 @@ public class SQLTableSelector {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param conn
-	 * @param schema                    name of the schema where the table lives in
+	 * @param schema
+	 *            name of the schema where the table lives in
 	 * @param tableName
-	 * @param where                     the WHERE condition (without WHERE). can be
-	 *                                  null. example a) column name greater or
-	 *                                  equals'2012-12-25 00:00:00'. b) searchColumn
-	 *                                  equals 'searchQuery'. Make sure to use '
-	 *                                  where needed
-	 * @param orderAttribute            can be null, then order will be ignored
+	 * @param where
+	 *            the WHERE condition (without WHERE). can be null. example a)
+	 *            column name greater or equals'2012-12-25 00:00:00'. b)
+	 *            searchColumn equals 'searchQuery'. Make sure to use ' where needed
+	 * @param orderAttribute
+	 *            can be null, then order will be ignored
 	 * @param order
-	 * @param attributeCharacterization the target schema that is selected from the
-	 *                                  database
+	 * @param attributeCharacterization
+	 *            the target schema that is selected from the database
 	 * @return List of ComplexDataObjects, parameterized with size such that the
 	 *         internal (Hash)Map does not need to be modified much.
 	 * @throws SQLException
@@ -186,19 +198,20 @@ public class SQLTableSelector {
 	}
 
 	/**
-	 * 
+	 *
 	 * @param conn
 	 * @param tableName
-	 * @param columns                   set of columns to be queried
-	 * @param where                     the WHERE condition (without WHERE). has
-	 *                                  problems with null. example a) column name
-	 *                                  greater or equals'2012-12-25 00:00:00'. b)
-	 *                                  searchColumn equals 'searchQuery'. Make sure
-	 *                                  to use ' where needed
-	 * @param orderAttribute            can be null, then order will be ignored
+	 * @param columns
+	 *            set of columns to be queried
+	 * @param where
+	 *            the WHERE condition (without WHERE). has problems with null.
+	 *            example a) column name greater or equals'2012-12-25 00:00:00'. b)
+	 *            searchColumn equals 'searchQuery'. Make sure to use ' where needed
+	 * @param orderAttribute
+	 *            can be null, then order will be ignored
 	 * @param order
-	 * @param attributeCharacterization the target schema that is selected from the
-	 *                                  database
+	 * @param attributeCharacterization
+	 *            the target schema that is selected from the database
 	 * @return List of ComplexDataObjects, parameterized with size such that the
 	 *         internal (Hash)Map does not need to be modified much.
 	 * @throws SQLException
@@ -233,7 +246,8 @@ public class SQLTableSelector {
 		ResultSet resultSet = null;
 		try {
 			String whereFragment = where == null ? "" : "WHERE PLACEHOLDER ";
-			String sql = (orderAttribute == null) ? "SELECT * FROM `" + schemaAndTable + "` " + whereFragment
+			String sql = (orderAttribute == null)
+					? "SELECT * FROM `" + schemaAndTable + "` " + whereFragment
 					: "SELECT " + fromString + " FROM `" + schemaAndTable + "` " + whereFragment + "ORDER BY `"
 							+ orderAttribute + "` " + order.name();
 
@@ -290,13 +304,14 @@ public class SQLTableSelector {
 	/**
 	 *
 	 * @param conn
-	 * @param schema         where the table lives in
+	 * @param schema
+	 *            where the table lives in
 	 * @param tableName
 	 * @param columns
-	 * @param where          the WHERE condition (without WHERE). can be null.
-	 *                       example a) column name greater or equals'2012-12-25
-	 *                       00:00:00'. b) searchColumn equals 'searchQuery'. Make
-	 *                       sure to use ' where needed
+	 * @param where
+	 *            the WHERE condition (without WHERE). can be null. example a)
+	 *            column name greater or equals'2012-12-25 00:00:00'. b)
+	 *            searchColumn equals 'searchQuery'. Make sure to use ' where needed
 	 *
 	 * @param orderAttribute
 	 * @param order
@@ -360,59 +375,77 @@ public class SQLTableSelector {
 	}
 
 	// =========================================================================
-	// Streaming / row-consumption reads (added 2026 - traceable extension)
-	//
-	// A memory-bounded alternative to the materializing selects above, for the
-	// few HEAVY reads (full universe x long history, or a whole wide table)
-	// where the caller can consume rows incrementally - e.g. building a time
-	// series or an aggregate as rows arrive - instead of holding the entire
-	// result (and the driver's full buffer) in the heap at once.
-	//
-	// Opt-in: every existing select above is unchanged, so the hundreds of small
-	// lookups across the framework keep their simple, fully-materializing path;
-	// only the heavy readers (e.g. ScoresSQL score/rank histories, TimeSeriesSQL
-	// price histories) are wired to this seam. See the per-method javadoc.
+	// SELECT queries with incremental result delivery
 	// =========================================================================
 
-	/** Consumes one query's {@link ResultSet}, iterating it; used by {@link #streamQuery}. */
+	/**
+	 * Processes a SELECT result synchronously on the calling thread. The result set
+	 * is initially positioned before its first row; call {@link ResultSet#next()}
+	 * to iterate it. It is valid only during {@link #accept(ResultSet)}: the
+	 * selecting method closes it when the callback returns or throws.
+	 */
 	@FunctionalInterface
 	public interface ResultSetConsumer {
 		void accept(ResultSet resultSet) throws SQLException;
 	}
 
-	/** Consumes one result row as an ordered list of column values; used by {@link #streamColumnsFromTable}. */
+	/**
+	 * Receives one SELECT row synchronously on the calling thread. Values follow
+	 * the requested column order (or result-set column order for SELECT *). Each
+	 * invocation receives a separate list, which may be retained if needed;
+	 * retaining all lists also retains the complete result in application memory.
+	 */
 	@FunctionalInterface
 	public interface RowConsumer {
 		void accept(List<Object> row) throws SQLException;
 	}
 
 	/**
-	 * Runs a read-only query with a server-side cursor and hands the {@link ResultSet} to {@code consumer}
-	 * to iterate, so only {@code fetchSize} rows are buffered in the driver at a time instead of the whole
-	 * result. This is the memory-bounded counterpart to the materializing selects in this class; use it for
-	 * large reads whose rows can be consumed incrementally.
+	 * Executes a SQL SELECT and lets the caller process its result incrementally,
+	 * without building a collection of all rows in this method. The callback runs
+	 * before this method returns and is responsible for iterating the result set.
+	 * Use this form for large reads that can be aggregated or converted as rows
+	 * arrive.
 	 *
 	 * <p>
-	 * This method OWNS the connection's transaction for the duration of the read: PostgreSQL only honors a
-	 * fetch size when autocommit is off, so this turns autocommit off, runs the query, commits, and restores
-	 * the previous autocommit state in a {@code finally} (pool connections are reused, so leaving autocommit
-	 * off would corrupt the next borrower). It must therefore be called on a connection that is NOT already
-	 * inside a caller-owned transaction - the stocks framework's readers each take a fresh pooled connection,
-	 * which satisfies this. Any DDL (e.g. index creation) must be done BEFORE calling this, while autocommit
-	 * is still on; the result set is fully consumed and closed before the commit.
+	 * <b>Fetching and memory:</b> {@code fetchSize} is a positive JDBC fetch-size
+	 * hint, not a row limit; every selected row remains available. On PostgreSQL,
+	 * disabling autocommit enables cursor fetching for supported queries, so the
+	 * driver can fetch batches rather than buffering the complete result. Other
+	 * drivers may interpret the hint differently. This does not bound the memory
+	 * used by objects the callback creates or retains, such as complete time
+	 * series.
 	 * </p>
 	 *
-	 * @param conn      a connection not already in a caller-owned transaction
-	 * @param query     the SQL to execute
-	 * @param fetchSize the cursor page size (rows buffered at once); a few thousand is typical
-	 * @param consumer  consumes the result set (iterates it); must not hold the rows beyond what it needs
-	 * @throws SQLException if the query or the consumer fails
+	 * <p>
+	 * <b>Transaction ownership:</b> this method owns the read transaction. Pass a
+	 * connection with autocommit enabled and no caller-owned transaction or pending
+	 * work. It disables autocommit, executes the query and callback, closes the
+	 * result set, commits on success, and attempts rollback on SQL or runtime
+	 * failure. The previous autocommit setting is restored before returning. The
+	 * connection stays open and remains the caller's responsibility. Do not use the
+	 * callback to commit, roll back, close the connection, or perform index
+	 * creation; any required DDL must be completed before calling this method.
+	 * </p>
+	 *
+	 * @param conn
+	 *            connection dedicated to this read, initially in autocommit mode
+	 * @param query
+	 *            SQL SELECT statement to execute
+	 * @param fetchSize
+	 *            positive suggested number of rows per driver fetch
+	 * @param consumer
+	 *            callback that iterates the result set before returning
+	 * @throws SQLException
+	 *             if query execution, callback processing or transaction handling
+	 *             fails
 	 */
-	public static void streamQuery(Connection conn, String query, int fetchSize, ResultSetConsumer consumer)
+	public static void selectQuery(Connection conn, String query, int fetchSize, ResultSetConsumer consumer)
 			throws SQLException {
 		Objects.requireNonNull(consumer, "consumer");
+		long start = System.currentTimeMillis();
 		boolean previousAutoCommit = conn.getAutoCommit();
-		conn.setAutoCommit(false); // required for a PostgreSQL server-side cursor; MySQL streams regardless
+		conn.setAutoCommit(false); // PostgreSQL cursor fetching requires autocommit to be disabled
 		try (Statement stmt = conn.createStatement(ResultSet.TYPE_FORWARD_ONLY, ResultSet.CONCUR_READ_ONLY)) {
 			stmt.setFetchSize(fetchSize); // must be set before executeQuery, else the driver fetches all at once
 			try (ResultSet resultSet = stmt.executeQuery(query)) {
@@ -429,28 +462,70 @@ public class SQLTableSelector {
 		} finally {
 			conn.setAutoCommit(previousAutoCommit); // restore state for the next user of this pooled connection
 		}
+		// Reached only on success (the catch above rethrows); lightweight timing for
+		// performance investigation.
+		LOGGER.fine(() -> "SQLTableSelector.selectQuery: SELECT and result consumption in "
+				+ (System.currentTimeMillis() - start) + " ms (fetchSize=" + fetchSize + ")");
 	}
 
 	/**
-	 * Streaming counterpart of {@link #selectColumnsFromTable}: selects the same columns (optionally filtered
-	 * and ordered) but delivers each row to {@code consumer} as it is read from a server-side cursor, so the
-	 * full result is never materialized here. The index that {@code where}/{@code orderAttribute} would use is
-	 * ensured first (while autocommit is still on, since that may create it), then the rows stream under
-	 * {@link #streamQuery}. Each row is an ordered list of the selected column values, exactly as the
-	 * materializing variant's inner lists.
+	 * Selects table columns and delivers each row to a callback instead of
+	 * returning a collection of all rows. WHERE and ORDER BY have the same meaning
+	 * as in
+	 * {@link #selectColumnsFromTable(Connection, String, String, List, String, String, Order)}.
+	 * The callback is invoked once per row, in query order, before this method
+	 * returns; an empty result invokes it zero times. Column values use the same
+	 * interpretation as the collection-returning overload.
 	 *
-	 * @param conn           a connection not already in a caller-owned transaction
-	 * @param schema         the schema (part of the connection for PostgreSQL)
-	 * @param tableName      the table to read
-	 * @param columns        the columns to select, in order; null/empty selects all
-	 * @param where          an optional WHERE clause (without the keyword), or null
-	 * @param orderAttribute an optional ORDER BY column, or null
-	 * @param order          the sort order when {@code orderAttribute} is set
-	 * @param fetchSize      the cursor page size
-	 * @param consumer       receives each row's column values in order
-	 * @throws SQLException if the query or the consumer fails
+	 * <p>
+	 * Choose the collection-returning overload when the complete row collection is
+	 * needed. Choose this overload when rows can be processed incrementally, for
+	 * example to accumulate totals without retaining every input row:
+	 * </p>
+	 *
+	 * <pre>{@code
+	 * Map<String, Double> totals = new HashMap<>();
+	 * SQLTableSelector.selectColumnsFromTable(conn, "sales", "orders", List.of("region", "amount"), null, null, null,
+	 * 		10_000,
+	 * 		row -> totals.merge(String.valueOf(row.get(0)), ((Number) row.get(1)).doubleValue(), Double::sum));
+	 * }</pre>
+	 *
+	 * <p>
+	 * <b>Connection and side effects:</b> pass a connection in autocommit mode,
+	 * without a caller-owned transaction. Existing automatic index assurance runs
+	 * first and may create an index. The SELECT then uses
+	 * {@link #selectQuery(Connection, String, int, ResultSetConsumer)}, which owns
+	 * and completes its read transaction, restores autocommit and leaves the
+	 * connection open. Callback-retained data still consumes application memory;
+	 * {@code fetchSize} controls the driver's fetch hint, not the number of
+	 * selected rows.
+	 * </p>
+	 *
+	 * @param conn
+	 *            connection dedicated to this operation, initially in autocommit
+	 *            mode
+	 * @param schema
+	 *            schema containing the table
+	 * @param tableName
+	 *            table to select from
+	 * @param columns
+	 *            columns in delivery order; null or empty selects all columns
+	 * @param where
+	 *            optional WHERE expression, without the WHERE keyword; null omits
+	 *            it
+	 * @param orderAttribute
+	 *            optional ORDER BY column; null omits ordering
+	 * @param order
+	 *            sort direction; required when orderAttribute is non-null
+	 * @param fetchSize
+	 *            positive suggested number of rows per driver fetch
+	 * @param consumer
+	 *            callback receiving a separate value list for each selected row
+	 * @throws SQLException
+	 *             if index assurance, query execution, callback processing or
+	 *             transaction handling fails
 	 */
-	public static void streamColumnsFromTable(Connection conn, String schema, String tableName, List<String> columns,
+	public static void selectColumnsFromTable(Connection conn, String schema, String tableName, List<String> columns,
 			String where, String orderAttribute, Order order, int fetchSize, RowConsumer consumer) throws SQLException {
 		Objects.requireNonNull(tableName);
 		Objects.requireNonNull(consumer, "consumer");
@@ -472,22 +547,90 @@ public class SQLTableSelector {
 			query.append(" ORDER BY `").append(orderAttribute).append("` ").append(order.name());
 		String sql = postgreSQL ? PostgreSQL.replaceMySQLQuotes(query.toString()) : query.toString();
 
-		// Ensure the index BEFORE the cursor transaction: index creation is DDL and must not run inside it.
+		// Ensure the index BEFORE the cursor transaction: index creation is DDL and
+		// must not run inside it.
 		SQLTableIndex.ensureIndexForWhereClause(conn, schema, tableName, where, orderAttribute);
 
-		streamQuery(conn, sql, fetchSize, resultSet -> {
+		long start = System.currentTimeMillis();
+		long[] rowCount = {0};
+		selectQuery(conn, sql, fetchSize, resultSet -> {
 			ResultSetInterpreter.ResultSetDescriptor desc = ResultSetInterpreter.createExtractors(resultSet, false);
 			while (resultSet.next()) {
 				LinkedHashMap<String, Object> map = ResultSetInterpreter.interpreteResultSetRow(resultSet,
 						desc.getColumnNames(), desc.getExtractors());
 				consumer.accept(new ArrayList<>(map.values()));
+				rowCount[0]++;
 			}
 		});
+		// Lightweight per-call timing (rows, elapsed, fetch size) for performance
+		// investigation.
+		LOGGER.fine(() -> "SQLTableSelector.selectColumnsFromTable: " + schema + "." + tableName + " delivered "
+				+ rowCount[0] + " rows in " + (System.currentTimeMillis() - start) + " ms (fetchSize=" + fetchSize
+				+ ")");
+	}
+
+	/**
+	 * Compatibility name for an incrementally consumed SELECT.
+	 *
+	 * @param conn
+	 *            connection dedicated to the read, initially in autocommit mode
+	 * @param query
+	 *            SQL SELECT statement
+	 * @param fetchSize
+	 *            positive driver fetch-size hint
+	 * @param consumer
+	 *            result-set callback
+	 * @throws SQLException
+	 *             if selection or transaction handling fails
+	 * @deprecated Use
+	 *             {@link #selectQuery(Connection, String, int, ResultSetConsumer)}.
+	 *             Its Javadoc specifies fetching, callback lifetime and transaction
+	 *             ownership.
+	 */
+	@Deprecated
+	public static void streamQuery(Connection conn, String query, int fetchSize, ResultSetConsumer consumer)
+			throws SQLException {
+		selectQuery(conn, query, fetchSize, consumer);
+	}
+
+	/**
+	 * Compatibility name for the row-consumer SELECT overload.
+	 *
+	 * @param conn
+	 *            connection dedicated to the operation, initially in autocommit
+	 *            mode
+	 * @param schema
+	 *            schema containing the table
+	 * @param tableName
+	 *            table to select from
+	 * @param columns
+	 *            selected columns, or null/empty for all
+	 * @param where
+	 *            optional WHERE expression without the keyword
+	 * @param orderAttribute
+	 *            optional ORDER BY column
+	 * @param order
+	 *            sort direction when ordering is requested
+	 * @param fetchSize
+	 *            positive driver fetch-size hint
+	 * @param consumer
+	 *            row callback
+	 * @throws SQLException
+	 *             if index assurance, selection or transaction handling fails
+	 * @deprecated Use
+	 *             {@link #selectColumnsFromTable(Connection, String, String, List, String, String, Order, int, RowConsumer)}.
+	 *             Its Javadoc specifies incremental delivery and transaction
+	 *             ownership.
+	 */
+	@Deprecated
+	public static void streamColumnsFromTable(Connection conn, String schema, String tableName, List<String> columns,
+			String where, String orderAttribute, Order order, int fetchSize, RowConsumer consumer) throws SQLException {
+		selectColumnsFromTable(conn, schema, tableName, columns, where, orderAttribute, order, fetchSize, consumer);
 	}
 
 	/**
 	 * selects all tables in a database for a given schema
-	 * 
+	 *
 	 * @param conn
 	 * @param schema
 	 * @return
@@ -561,11 +704,15 @@ public class SQLTableSelector {
 	 * {@link #countRows(Connection, String, String, boolean, boolean)} with
 	 * {@code exactRequired = true} whenever an exact count is needed.
 	 *
-	 * @param conn      active JDBC connection
-	 * @param schema    schema name
-	 * @param tableName table name
+	 * @param conn
+	 *            active JDBC connection
+	 * @param schema
+	 *            schema name
+	 * @param tableName
+	 *            table name
 	 * @return estimated row count as {@code long}; never negative
-	 * @throws SQLException if the table does not exist or a DB error occurs
+	 * @throws SQLException
+	 *             if the table does not exist or a DB error occurs
 	 */
 	public static long countRows(Connection conn, String schema, String tableName) throws SQLException {
 		return countRows(conn, schema, tableName, false, false);
@@ -594,15 +741,21 @@ public class SQLTableSelector {
 	 * Both paths return {@code long} to correctly represent tables with more than
 	 * {@link Integer#MAX_VALUE} rows without overflow or truncation.
 	 *
-	 * @param conn          active JDBC connection
-	 * @param schema        schema name
-	 * @param tableName     table name
-	 * @param printTiming   if {@code true}, prints elapsed time to stdout
-	 * @param exactRequired if {@code true}, bypasses the {@code reltuples} estimate
-	 *                      and always executes an exact {@code COUNT(*)}
+	 * @param conn
+	 *            active JDBC connection
+	 * @param schema
+	 *            schema name
+	 * @param tableName
+	 *            table name
+	 * @param printTiming
+	 *            if {@code true}, prints elapsed time to stdout
+	 * @param exactRequired
+	 *            if {@code true}, bypasses the {@code reltuples} estimate and
+	 *            always executes an exact {@code COUNT(*)}
 	 * @return row count as {@code long} -- exact when {@code exactRequired = true},
 	 *         estimated (or exact as a fallback) otherwise; never negative
-	 * @throws SQLException if the table does not exist or a DB error occurs
+	 * @throws SQLException
+	 *             if the table does not exist or a DB error occurs
 	 */
 	public static long countRows(Connection conn, String schema, String tableName, boolean printTiming,
 			boolean exactRequired) throws SQLException {
@@ -701,11 +854,15 @@ public class SQLTableSelector {
 	 * {@link SQLTableStatistics#rowCount(Connection, String, String, boolean)}
 	 * (when {@code exactRequired = true}).
 	 *
-	 * @param conn      active JDBC connection
-	 * @param schema    schema name
-	 * @param tableName table name
+	 * @param conn
+	 *            active JDBC connection
+	 * @param schema
+	 *            schema name
+	 * @param tableName
+	 *            table name
 	 * @return exact row count as {@code long}; {@code 0L} if the table is empty
-	 * @throws SQLException on DB error
+	 * @throws SQLException
+	 *             on DB error
 	 */
 	private static long exactCountRows(Connection conn, String schema, String tableName) throws SQLException {
 		PreparedStatement ps = conn.prepareStatement("SELECT COUNT(*) FROM \"" + schema + "\".\"" + tableName + "\"");
