@@ -152,7 +152,9 @@ public class AttributeScoringFunctions {
 			break;
 		case "String":
 			f = new DoubleAttributeBipolarScoringFunction(container,
-					new DoubleNumerificationInputDialogFunction(true, 10000), attribute, null, false, true, 1.0,
+					new DoubleNumerificationInputDialogFunction(true,
+						com.github.TKnudsen.ComplexDataObject.model.io.parsers.numerification.NumerificationInputDialogFunction.DEFAULT_INLINE_WAIT_MS),
+				attribute, null, false, true, 1.0,
 					uncertaintyFunction);
 			break;
 

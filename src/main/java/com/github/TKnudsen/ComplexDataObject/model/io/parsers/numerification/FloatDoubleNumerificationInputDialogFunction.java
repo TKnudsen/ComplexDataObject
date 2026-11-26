@@ -14,7 +14,7 @@ public class FloatDoubleNumerificationInputDialogFunction extends Numerification
 	private final DoubleParser doubleParser;
 
 	private FloatDoubleNumerificationInputDialogFunction() {
-		super(15000);
+		super(DEFAULT_INLINE_WAIT_MS);
 
 		this.doubleParser = new DoubleParser();
 	}
