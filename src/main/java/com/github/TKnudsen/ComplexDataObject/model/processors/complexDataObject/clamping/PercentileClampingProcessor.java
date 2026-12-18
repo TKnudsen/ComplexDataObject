@@ -70,6 +70,15 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 
 	private static final Logger LOG = Logger.getLogger(PercentileClampingProcessor.class.getName());
 
+	/**
+	 * Canonical keys for which the "unregistered attribute" warning has already been
+	 * logged. process() runs on every container (per run, per batch), so an
+	 * unregistered attribute would otherwise re-log the same config-level warning on
+	 * each call. Warn once per key per JVM; the message is stable configuration advice,
+	 * not per-container state, so a static dedup is appropriate.
+	 */
+	private static final Set<String> warnedUnregisteredKeys = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
 	/** Default maximum affected priority items per attribute before warning. */
 	public static final int DEFAULT_PRIORITY_AFFECTED_WARNING_THRESHOLD = 1;
 
@@ -169,8 +178,10 @@ public class PercentileClampingProcessor implements IComplexDataObjectProcessor 
 
 			Optional<ClampBounds> bounds = store.getBounds(canonicalKey);
 			if (!bounds.isPresent()) {
-				LOG.warning("PercentileClampingProcessor: unregistered attribute in container: '" + attribute
-						+ "' (canonical key '" + canonicalKey + "') -- add clamp bounds or mark it ignored.");
+				if (warnedUnregisteredKeys.add(canonicalKey))
+					LOG.warning("PercentileClampingProcessor: unregistered attribute in container: '" + attribute
+							+ "' (canonical key '" + canonicalKey
+							+ "') -- add clamp bounds or mark it ignored. Further occurrences suppressed.");
 				continue;
 			}
 
