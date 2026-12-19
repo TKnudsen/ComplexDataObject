@@ -13,17 +13,7 @@ Maven coordinates:
 <dependency>
   <groupId>com.github.tknudsen</groupId>
   <artifactId>complex-data-object</artifactId>
-  <version>0.2.14</version>
-</dependency>
-```
-
-Current snapshot:
-
-```xml
-<dependency>
-  <groupId>com.github.tknudsen</groupId>
-  <artifactId>complex-data-object</artifactId>
-  <version>0.3.1-SNAPSHOT</version>
+  <version>0.3.1</version>
 </dependency>
 ```
 
@@ -49,3 +39,13 @@ The library separates *what an operation does* (an interface) from *how it does 
 - **`AttributeScoringFunction<T>`** -- maps a single attribute to a normalized score, handling parsing, normalization, and missing values.
 - **`IDataMiningWorkflow<O,F,FV>`** -- ties the above together into a pipeline: pre-processors condition raw objects, a descriptor extracts feature vectors, feature processors refine them, and a distance measure enables comparison of the result.
 - **`IObjectParser<T>`** -- typed value parsing (`DoubleParser`, `DateParser`, `BooleanParser`, ...) used throughout CSV/schema/attribute-type detection.
+
+## License
+
+ComplexDataObject is released under the Apache License 2.0. See [LICENSE.md](LICENSE.md).
+
+## Citation
+
+If you use ComplexDataObject in academic work, please cite it using the metadata in
+[CITATION.cff](CITATION.cff). GitHub and Zenodo render this file into ready-to-use
+citation formats.

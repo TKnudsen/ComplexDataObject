@@ -85,9 +85,12 @@ public class MathFunctions {
 	}
 
 	/**
-	 * logarithmic scale. applies a hack for input values between 0 and 1. should be
-	 * validated.
-	 * 
+	 * Maps value onto a logarithmic scale spanned by min and max and linearly
+	 * rescales the result to [0, 1]. Each input is shifted by +1 before the
+	 * logarithm so that inputs in [0, 1] (where the logarithm is negative, and
+	 * undefined at 0) fall into the well-defined range [1, 2]; negative values use
+	 * a sign-preserving logarithm.
+	 *
 	 * @param min
 	 * @param max
 	 * @param value
