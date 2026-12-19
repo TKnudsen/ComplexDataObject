@@ -128,6 +128,17 @@ public class FileClampConfigurationStore implements ClampConfigurationStore {
 	}
 
 	@Override
+	public void clearConfiguration(String canonicalKey) {
+		boolean removed = content.entries.remove(canonicalKey) != null;
+		removed |= content.ignored.remove(canonicalKey);
+
+		// Only touch disk if something actually changed, so a reset over a mixed
+		// selection does not rewrite the file once per already-unconfigured key.
+		if (removed)
+			persist();
+	}
+
+	@Override
 	public Set<String> getKnownKeys() {
 		Set<String> keys = new LinkedHashSet<>(content.entries.keySet());
 		keys.addAll(content.ignored);

@@ -32,6 +32,13 @@ public interface ClampConfigurationStore {
 
 	void setIgnored(String canonicalKey);
 
+	/**
+	 * Removes any registered bounds and ignore marker for this key, returning it to
+	 * the unconfigured state (as if it had never been curated). A no-op if the key
+	 * was not configured.
+	 */
+	void clearConfiguration(String canonicalKey);
+
 	/** Every canonical key with either registered bounds or an ignore marker. */
 	Set<String> getKnownKeys();
 

@@ -45,6 +45,9 @@ public class PercentileClampingProcessorTest {
 		public void setIgnored(String key) {
 		}
 		@Override
+		public void clearConfiguration(String key) {
+		}
+		@Override
 		public Set<String> getKnownKeys() {
 			return Set.of("value");
 		}
