@@ -23,7 +23,7 @@ public class ComplexDataContainer extends DataContainer<ComplexDataObject> imple
 	}
 
 	/**
-	 * @deprecated Use the Iterable<ComplexDataObject> constructor instead. Storage
+	 * @deprecated Use the {@code Iterable<ComplexDataObject>} constructor instead. Storage
 	 *             in the data container now works with the objects directly, IDs
 	 *             have been taken out of business.
 	 * @param objectsMap

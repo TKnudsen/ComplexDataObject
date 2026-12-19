@@ -48,6 +48,7 @@ import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
  *
  * <p>
  * Example usage:
+ * </p>
  *
  * <pre>
  * // Small dataset - exact statistics
@@ -67,7 +68,6 @@ import org.apache.commons.math3.stat.descriptive.SummaryStatistics;
  * 	System.out.println("Rolling mean: " + rolling.getMean());
  * }
  * </pre>
- * </p>
  *
  * @version 2.01
  * @since 2012

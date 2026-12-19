@@ -65,7 +65,7 @@ public class DateTools {
 
 	/**
 	 * Subtracts by day, to the most recent weekday on or before the given date.
-	 * Does not truncate to midnight in {@link #ZONE}, use
+	 * Does not truncate to midnight in {@link DateFormatTools#ZONE}, use
 	 * DateFormatTools.formatDate(result) to do so.
 	 *
 	 * <p>

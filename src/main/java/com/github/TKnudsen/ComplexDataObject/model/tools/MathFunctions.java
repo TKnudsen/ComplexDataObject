@@ -134,7 +134,7 @@ public class MathFunctions {
 	/**
 	 * Limits a value to a particular numeric interval
 	 * 
-	 * @param v
+	 * @param value
 	 * @param min
 	 * @param max
 	 * @return
@@ -146,7 +146,7 @@ public class MathFunctions {
 	/**
 	 * Limits a value to a particular numeric interval
 	 * 
-	 * @param v
+	 * @param value
 	 * @param min
 	 * @param max
 	 * @return
@@ -158,7 +158,7 @@ public class MathFunctions {
 	/**
 	 * Limits a value to a particular numeric interval
 	 * 
-	 * @param v
+	 * @param value
 	 * @param min
 	 * @param max
 	 * @return

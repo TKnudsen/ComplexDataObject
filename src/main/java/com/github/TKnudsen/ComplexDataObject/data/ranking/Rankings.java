@@ -207,7 +207,7 @@ public class Rankings {
 	}
 
 	/**
-	 * Convenience method that takes a Ranking<EntryWithComparableKey<C, V>> plus a
+	 * Convenience method that takes a {@code Ranking<EntryWithComparableKey<K, V>>} plus a
 	 * value V, traverses the ranking efficiently, and returns the corresponding key
 	 * C.
 	 * 
@@ -375,7 +375,7 @@ public class Rankings {
 	}
 
 	/**
-	 * Convenience method that takes a Ranking<EntryWithComparableKey<C, V>> and
+	 * Convenience method that takes a {@code Ranking<EntryWithComparableKey<K, V>>} and
 	 * inverts it into a map. Assumes that values are unique and do not collide in
 	 * the resulting map.
 	 *

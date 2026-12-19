@@ -19,7 +19,7 @@ import com.github.TKnudsen.ComplexDataObject.data.complexDataObject.ComplexDataO
 public final class ResultSetMapper {
 
 	/**
-	 * Converts a ResultSet into a list of LinkedHashMaps<String,Object>. Keeps the
+	 * Converts a ResultSet into a list of {@code LinkedHashMap<String, Object>} instances. Keeps the
 	 * generic representation (slow but flexible).
 	 */
 	public static List<LinkedHashMap<String, Object>> asListOfMaps(ResultSet rs, String[] columnNames,

@@ -147,7 +147,7 @@ public class DistanceMatrixParallel<T> implements IDistanceMatrix<T> {
 	 * Returns the global minimum distance encountered during matrix computation.
 	 * O(1).
 	 *
-	 * Note: Returns NaN if no distances were computed (e.g., elements.size() <= 1).
+	 * Note: Returns NaN if no distances were computed (e.g., {@code elements.size() <= 1}).
 	 */
 	public double getGlobalMinDistance() {
 		return globalMinDistance;
@@ -157,7 +157,7 @@ public class DistanceMatrixParallel<T> implements IDistanceMatrix<T> {
 	 * Returns the global maximum distance encountered during matrix computation.
 	 * O(1).
 	 *
-	 * Note: Returns NaN if no distances were computed (e.g., elements.size() <= 1).
+	 * Note: Returns NaN if no distances were computed (e.g., {@code elements.size() <= 1}).
 	 */
 	public double getGlobalMaxDistance() {
 		return globalMaxDistance;

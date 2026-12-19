@@ -8,6 +8,7 @@ package com.github.TKnudsen.ComplexDataObject.model.io.parsers.objects;
  *
  * <p>
  * Key behaviors:
+ * </p>
  * <ul>
  * <li>Returns existing Integer instances without creating new objects</li>
  * <li>Handles numeric types, booleans, and string representations</li>
@@ -15,7 +16,6 @@ package com.github.TKnudsen.ComplexDataObject.model.io.parsers.objects;
  * <li>Delegates to LongParser for string parsing</li>
  * <li>Returns null for un-parseable values or NaN</li>
  * </ul>
- * </p>
  *
  * @version 1.04
  * @since 2016

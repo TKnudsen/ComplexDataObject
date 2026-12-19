@@ -23,6 +23,7 @@ import com.github.TKnudsen.ComplexDataObject.model.processors.complexDataObject.
  * <p>
  * <b>Adaptive Algorithm:</b> Automatically selects the optimal sampling
  * strategy based on data size and sampling ratio:
+ * </p>
  * <ul>
  * <li><b>Small datasets (&lt; 10,000):</b> Random index selection (simple)</li>
  * <li><b>High sampling ratio (&gt; 50%):</b> Select indices to remove (fewer
@@ -30,7 +31,6 @@ import com.github.TKnudsen.ComplexDataObject.model.processors.complexDataObject.
  * <li><b>Low sampling ratio (&lt; 50%):</b> Select indices to keep (memory
  * efficient)</li>
  * </ul>
- * </p>
  *
  * <p>
  * <b>Performance:</b> O(n) for index selection + O(n) for list modification =

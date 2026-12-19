@@ -41,8 +41,8 @@ import org.apache.commons.lang3.ArrayUtils;
  * </p>
  *
  * <p>
- * <b>Mutability:</b> returned lists are mutable {@link ArrayList} instances
- * unless documented as fixed-size (e.g. {@link #doublePrimitivesToList}).
+ * <b>Mutability:</b> returned lists are mutable; individual methods document
+ * their concrete representation.
  * </p>
  *
  * <p>
@@ -371,11 +371,11 @@ public final class DataConversion {
 	 * </pre>
 	 *
 	 * @param <T>    the target element type
-	 * @param values the source collection; must not be null
+	 * @param objects the source collection; must not be null
 	 * @param type   the class to filter and cast to; must not be null
 	 * @return a mutable {@link List} containing only elements assignable to
 	 *         {@code type}, cast to {@code T}; never null
-	 * @throws NullPointerException if values or type is null
+	 * @throws NullPointerException if objects or type is null
 	 */
 	public static <T> List<T> collectionToList(Collection<?> objects, Class<T> type) {
 		Objects.requireNonNull(objects, "objects must not be null");

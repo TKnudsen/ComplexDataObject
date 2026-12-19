@@ -20,14 +20,14 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link SQLUtils} and the {@code rowCountCache} in {@link SQLTableIndex} with
  * a single, consistent, thread-safe registry.
  *
- * <h3>Primary keys</h3>
+ * <h2>Primary keys</h2>
  * <p>
  * Loaded by querying {@code information_schema} once per schema. Cached for the
  * lifetime of the JVM session under the assumption that schemas, tables, and
  * primary keys do not change at runtime. Double-checked locking prevents
  * redundant DB queries under concurrent access.
  *
- * <h3>Row counts</h3>
+ * <h2>Row counts</h2>
  * <p>
  * Loaded in bulk from {@code pg_class.reltuples} (one round-trip per schema)
  * via {@link #prefetchRowCounts(Connection, String)}, or lazily on first use.
@@ -38,7 +38,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@code pg_class}, {@code pg_namespace}, and {@code reltuples}, which are
  * PostgreSQL catalog tables. This class is not portable to other databases.
  *
- * <h3>Estimate vs exact counts</h3>
+ * <h2>Estimate vs exact counts</h2>
  * <p>
  * The cache stores a single {@code long} per table. After prefetch this is a
  * {@code reltuples} estimate. A call to
@@ -49,7 +49,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * {@link #rowCountCached(String, String)} and compare against their own
  * baseline, or always call with {@code exactRequired = true}.
  *
- * <h3>Thread safety</h3>
+ * <h2>Thread safety</h2>
  * <p>
  * All caches use {@link ConcurrentHashMap}. Double-checked locking is used in
  * the primary key lazy-load path to prevent redundant queries. Row count
@@ -57,7 +57,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * both execute a DB query for the same table on a cache miss, which is harmless
  * but slightly redundant.
  *
- * <h3>Recommended startup sequence</h3>
+ * <h2>Recommended startup sequence</h2>
  * 
  * <pre>
  * // Call once per schema at application startup alongside other DB init:
@@ -229,7 +229,7 @@ public class SQLTableStatistics {
 	/**
 	 * Returns primary keys for all tables across all schemas, loading and caching
 	 * each schema lazily. Matches the signature of the old
-	 * {@link SQLUtils#primaryKeys(Connection)}.
+	 * {@code SQLUtils.primaryKeys(Connection)}.
 	 *
 	 * @param conn active JDBC connection
 	 * @return map of schema -> (tableName -> primary key columns)
@@ -310,7 +310,7 @@ public class SQLTableStatistics {
 	/**
 	 * Returns the row count for a table in either estimate or exact mode.
 	 *
-	 * <h3>Estimate path ({@code exactRequired = false})</h3>
+	 * <h4>Estimate path ({@code exactRequired = false})</h4>
 	 * <p>
 	 * Returns the cached value if present and non-negative. On a cache miss or a
 	 * cached value of {@code -1}, delegates to
@@ -319,7 +319,7 @@ public class SQLTableStatistics {
 	 * {@code reltuples}, triggers {@code ANALYZE} if needed, and falls back to
 	 * {@code COUNT(*)} only as a last resort. The result is written into the cache.
 	 *
-	 * <h3>Exact path ({@code exactRequired = true})</h3>
+	 * <h4>Exact path ({@code exactRequired = true})</h4>
 	 * <p>
 	 * Bypasses the cache entirely and delegates to
 	 * {@link SQLTableSelector#countRows(Connection, String, String, boolean, boolean)}

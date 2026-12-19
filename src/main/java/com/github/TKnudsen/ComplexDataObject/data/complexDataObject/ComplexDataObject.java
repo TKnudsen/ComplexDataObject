@@ -17,7 +17,7 @@ import com.github.TKnudsen.ComplexDataObject.data.keyValueObject.KeyValueObject;
  * For the use of ComplexDataObject in combination with DB solutions some
  * constructors allow the definition of the ID from an external competence.
  * 
- * Update: Changed KeyValueObject<Object> to the non-generic KeyValueObject
+ * Update: Changed {@code KeyValueObject<Object>} to the non-generic KeyValueObject
  * form.
  * 
  * Update: added expectedAttributeCount to the constructor to avoid resizing and

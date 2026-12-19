@@ -18,7 +18,6 @@ import com.github.TKnudsen.ComplexDataObject.model.tools.Threads;
  *
  * @deprecated first version of a NumerificationFunction that was bond to Double
  *             output
- * @param <T>
  */
 public class NumerificationInputDialogFunction implements IObjectParser<Double>, INumerificationInput<Object> {
 

@@ -20,6 +20,7 @@ import com.github.TKnudsen.ComplexDataObject.model.tools.StringTools;
  * <p>
  * General feature representation of a given object. Provides basic attributes
  * and functionality. Feature vector with optimized dual-representation storage.
+ * </p>
  *
  * <p>
  * Design principles:
@@ -32,10 +33,11 @@ import com.github.TKnudsen.ComplexDataObject.model.tools.StringTools;
  * <li>Write operations O(1) for append, O(n) for insert/remove</li>
  * </ul>
  *
+ * <p>
  * Update: featuresMap does not need to be sorted any more. Improves
  * performance.
  *
- * Update: Changed KeyValueObject<Object> to the non-generic KeyValueObject
+ * Update: Changed {@code KeyValueObject<Object>} to the non-generic KeyValueObject
  * form.
  * </p>
  *

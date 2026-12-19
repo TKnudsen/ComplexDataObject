@@ -23,7 +23,7 @@ public class PrimaryKeyDataContainers {
 	 * PrimaryKeyDataContainer is also deprecated, as the primary key idea is now
 	 * already provided with DataContainer.
 	 * 
-	 * @param containers
+	 * @param cdo
 	 * @param primaryKeyAttribute
 	 * @return
 	 */

@@ -12,7 +12,7 @@ import java.util.Collection;
  * keyword -- consistent with how the rest of the framework passes WHERE
  * conditions to {@code selectFromTableWhere} and similar methods.
  *
- * <h3>Return value contract</h3>
+ * <h2>Return value contract</h2>
  * <ul>
  * <li>{@link #build()} returns {@code null} when nothing was added (null = "no
  * filter", matching the framework convention).</li>
@@ -20,7 +20,7 @@ import java.util.Collection;
  * added.</li>
  * </ul>
  *
- * <h3>Safety notes</h3>
+ * <h2>Safety notes</h2>
  * <ul>
  * <li>Values are single-quoted and internal single quotes are escaped by
  * doubling. This is sufficient for trusted internal inputs. Do NOT pass
@@ -32,7 +32,7 @@ import java.util.Collection;
  * fragments. Use only with trusted, internally constructed strings.</li>
  * </ul>
  *
- * <h3>Examples</h3>
+ * <h2>Examples</h2>
  *
  * <pre>
  * // Single equality

@@ -90,7 +90,7 @@ public class DataContainer<T extends IKeyValueProvider<Object>> implements Itera
 	}
 
 	/**
-	 * @deprecated Use the Iterable<T> constructor instead. Storage in the data
+	 * @deprecated Use the {@code Iterable<T>} constructor instead. Storage in the data
 	 *             container now works with the objects directly, IDs have been
 	 *             taken out of business.
 	 * @param objectsMap

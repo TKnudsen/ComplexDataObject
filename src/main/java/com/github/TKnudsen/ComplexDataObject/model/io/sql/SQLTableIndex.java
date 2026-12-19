@@ -43,7 +43,7 @@ import java.util.regex.Pattern;
  * already-processed combinations so concurrent callers never create duplicate
  * indexes.
  *
- * <h3>WHERE clause column extraction -- supported patterns</h3>
+ * <h2>WHERE clause column extraction -- supported patterns</h2>
  * <ol>
  * <li>Double-quoted identifiers: {@code "ISIN"}, {@code "Parse Date"}</li>
  * <li>Backtick-quoted identifiers: {@code `ISIN`}, {@code `Parse Date`}
@@ -53,7 +53,7 @@ import java.util.regex.Pattern;
  * {@code ISIN = 'x'}, {@code year > '2014'}</li>
  * </ol>
  *
- * <h3>Typical usage</h3>
+ * <h2>Typical usage</h2>
  *
  * <pre>
  * // Before executing a WHERE query, call:

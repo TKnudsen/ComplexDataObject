@@ -1038,7 +1038,7 @@ public final class FileTools {
 	 * Parent directories are created if needed.
 	 *
 	 * @param path    the target path; must not be null
-	 * @param content the content to write; must not be null
+	 * @param bytes   the content to write; must not be null
 	 * @throws UncheckedIOException if writing fails
 	 */
 	public static void writeBytes(Path path, byte[] bytes) {

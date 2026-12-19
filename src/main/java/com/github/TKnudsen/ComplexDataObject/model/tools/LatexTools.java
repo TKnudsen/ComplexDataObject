@@ -197,7 +197,7 @@ public class LatexTools {
 	 *                      values); must be > 0
 	 * @return String containing the complete LaTeX table code
 	 * @throws IllegalArgumentException if attributeName is null/empty, statistics
-	 *                                  is null, or totalRecords <= 0
+	 *                                  is null, or {@code totalRecords <= 0}
 	 */
 	public static String generateNumericalStatsTable(String attributeName, StatisticsSupport statistics,
 			int totalRecords) {
@@ -294,6 +294,19 @@ public class LatexTools {
 	 * <li>Total row summarizing all categories</li>
 	 * </ul>
 	 * 
+	 * <b>Example:</b>
+	 *
+	 *          <pre>
+	 *          Map&lt;String, Integer&gt; genderCounts = new LinkedHashMap&lt;&gt;();
+	 *          genderCounts.put("Male", 542);
+	 *          genderCounts.put("Female", 486);
+	 *          genderCounts.put("Other", 12);
+	 *          genderCounts.put("", 5); // Missing values
+	 *
+	 *          String latexTable = generateCategoricalFrequencyTable("Gender", genderCounts, 1045);
+	 *          </pre>
+	 *
+	 *
 	 * @param attributeName The name of the categorical attribute being analyzed;
 	 *                      must not be null or empty
 	 * @param occurrences   Map of category values to their occurrence counts; must
@@ -305,20 +318,8 @@ public class LatexTools {
 	 *                      if the sum of occurrences is less than totalRecords.
 	 * @return String containing the complete LaTeX table code
 	 * @throws IllegalArgumentException if attributeName is null/empty, occurrences
-	 *                                  is null, totalRecords <= 0, or any
+	 *                                  is null, {@code totalRecords <= 0}, or any
 	 *                                  occurrence count is negative
-	 * 
-	 * @example
-	 * 
-	 *          <pre>
-	 *          Map&lt;String, Integer&gt; genderCounts = new LinkedHashMap&lt;&gt;();
-	 *          genderCounts.put("Male", 542);
-	 *          genderCounts.put("Female", 486);
-	 *          genderCounts.put("Other", 12);
-	 *          genderCounts.put("", 5); // Missing values
-	 * 
-	 *          String latexTable = generateCategoricalFrequencyTable("Gender", genderCounts, 1045);
-	 *          </pre>
 	 * 
 	 * @see #generateNumericalStatsTable(String, StatisticsSupport, int)
 	 * @see #generateBooleanFrequencyTable(String, int, int, int)
@@ -406,6 +407,13 @@ public class LatexTools {
 	 * for binary (true/false) data. It displays True and False counts with their
 	 * percentages, along with missing values if present.
 	 * 
+	 * <b>Example:</b>
+	 *
+	 *          <pre>
+	 *          String latexTable = generateBooleanFrequencyTable("Is_Premium", 342, 658, 5);
+	 *          </pre>
+	 *
+	 *
 	 * @param attributeName The name of the boolean attribute being analyzed; must
 	 *                      not be null or empty
 	 * @param trueCount     Number of true/yes/1 values; must be >= 0
@@ -414,12 +422,6 @@ public class LatexTools {
 	 * @return String containing the complete LaTeX table code
 	 * @throws IllegalArgumentException if attributeName is null/empty or any count
 	 *                                  is negative
-	 * 
-	 * @example
-	 * 
-	 *          <pre>
-	 *          String latexTable = generateBooleanFrequencyTable("Is_Premium", 342, 658, 5);
-	 *          </pre>
 	 * 
 	 * @see #generateCategoricalFrequencyTable(String, Map, int)
 	 */
@@ -691,7 +693,7 @@ public class LatexTools {
 	 * Escapes the following characters:
 	 * <ul>
 	 * <li>_ to \_</li>
-	 * <li>& to \&</li>
+	 * <li>&amp; to \&amp;</li>
 	 * <li>% to \%</li>
 	 * <li>$ to \$</li>
 	 * <li># to \#</li>

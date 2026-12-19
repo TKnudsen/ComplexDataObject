@@ -780,7 +780,7 @@ public class SQLUtils {
 	 * @param conn
 	 * @param schema
 	 * @param tableName
-	 * @param dataPerAttribute
+	 * @param container
 	 * @param primaryKeysForTable the primary keys of the table, if known
 	 * @return boolean per object in the container (e.g., supposed to become a row
 	 *         in an insert workflow)

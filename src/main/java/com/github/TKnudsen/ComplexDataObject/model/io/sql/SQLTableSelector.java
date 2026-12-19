@@ -723,7 +723,7 @@ public class SQLTableSelector {
 	 * estimate or as an exact {@code COUNT(*)} result, depending on
 	 * {@code exactRequired}.
 	 *
-	 * <h3>Estimate path ({@code exactRequired = false})</h3>
+	 * <h4>Estimate path ({@code exactRequired = false})</h4>
 	 * <p>
 	 * Reads {@code pg_class.reltuples}, which is maintained by {@code ANALYZE} and
 	 * autovacuum. This is a single catalog lookup with no table scan. If
@@ -731,7 +731,7 @@ public class SQLTableSelector {
 	 * automatically and the value is re-read. If it is still {@code -1} after that,
 	 * the method falls back to an exact {@code COUNT(*)}.
 	 *
-	 * <h3>Exact path ({@code exactRequired = true})</h3>
+	 * <h4>Exact path ({@code exactRequired = true})</h4>
 	 * <p>
 	 * Skips {@code reltuples} entirely and executes {@code COUNT(*)} directly. This
 	 * always reflects the current committed state of the table but requires a full
