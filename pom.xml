@@ -14,13 +14,13 @@
 	<licenses>
 		<license>
 			<name>Apache License 2.0</name>
-			<url>http://www.spdx.org/licenses/Apache-2.0</url>
+			<url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
 		</license>
 	</licenses>
 	<scm>
 		<url>https://github.com/TKnudsen/ComplexDataObject</url>
-		<connection>https://github.com/TKnudsen/ComplexDataObject.git</connection>
-		<developerConnection>https://github.com/TKnudsen/ComplexDataObject.git</developerConnection>
+		<connection>scm:git:https://github.com/TKnudsen/ComplexDataObject.git</connection>
+		<developerConnection>scm:git:https://github.com/TKnudsen/ComplexDataObject.git</developerConnection>
 	</scm>
 	<developers>
 		<developer>
@@ -179,22 +179,6 @@
 	</build>
 	<profiles>
 		<profile>
-			<id>local</id>
-			<properties>
-				<sourceDirectory>../src/main/java</sourceDirectory>
-			</properties>
-			<activation>
-				<activeByDefault>true</activeByDefault>
-			</activation>
-			<repositories>
-				<repository>
-					<id>local-mvn-repository</id>
-					<name>data</name>
-					<url>file://${basedir}/local-mvn-repository</url>
-				</repository>
-			</repositories>
-		</profile>
-		<profile>
 			<id>release</id>
 			<build>
 				<plugins>
@@ -217,9 +201,6 @@
 					</plugin>
 				</plugins>
 			</build>
-			<properties>
-				<sourceDirectory>../src/main/java</sourceDirectory>
-			</properties>
 		</profile>
 	</profiles>
 </project>
