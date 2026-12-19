@@ -101,6 +101,28 @@ public class MemoryTools {
 	}
 
 	/**
+	 * Like {@link #logCheckpoint(String)} but forces a best-effort garbage collection
+	 * first, so the reading reflects <em>retained</em> live memory rather than live
+	 * memory plus not-yet-collected garbage. Use at phase boundaries where the
+	 * intervening work churned a lot of short-lived objects (e.g. after a batch of SQL
+	 * loads), so the delta attributes memory to what the phase actually keeps, not to
+	 * transient allocation. The GC hint is advisory and adds a short pause; use the
+	 * plain {@link #logCheckpoint(String)} on hot paths.
+	 */
+	public static double logCheckpointAfterGc(String label) {
+		for (int i = 0; i < 2; i++) {
+			System.gc();
+			try {
+				Thread.sleep(150);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				break;
+			}
+		}
+		return logCheckpoint(label);
+	}
+
+	/**
 	 * Silent counterpart to {@link #logCheckpoint(String)} -- reads and tracks
 	 * the same {@link #lastCheckpointMb} state (advancing it exactly as {@link
 	 * #logCheckpoint(String)} does) but returns the reading instead of printing
