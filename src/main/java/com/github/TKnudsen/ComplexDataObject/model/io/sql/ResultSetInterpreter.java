@@ -6,6 +6,10 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.LinkedHashMap;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * <p>
@@ -14,6 +18,11 @@ import java.util.LinkedHashMap;
  * </p>
  */
 public class ResultSetInterpreter {
+
+	private static final Logger LOGGER = Logger.getLogger(ResultSetInterpreter.class.getName());
+
+	/** Columns already warned about (type#col), so one malformed column cannot flood the log over many rows. */
+	private static final Set<String> WARNED_NUMERIC_COLUMNS = ConcurrentHashMap.newKeySet();
 
 	@FunctionalInterface
 	public interface ColumnExtractor {
@@ -150,21 +159,36 @@ public class ResultSetInterpreter {
 	}
 
 	private static Object nullableNum(ResultSet rs, int col, Class<?> type) throws SQLException {
-		if (type == Integer.class) {
-			int v = rs.getInt(col);
-			return rs.wasNull() ? null : v;
-		}
-		if (type == Long.class) {
-			long v = rs.getLong(col);
-			return rs.wasNull() ? null : v;
-		}
-		if (type == Short.class) {
-			short v = rs.getShort(col);
-			return rs.wasNull() ? null : v;
-		}
-		if (type == Float.class) {
-			float v = rs.getFloat(col);
-			return rs.wasNull() ? null : v;
+		// A malformed stored value must be read as a missing value (null), never crash the
+		// whole load. The JDBC driver parses textual numeric columns itself, and on a bad
+		// value some drivers do not throw the contractual SQLException/NumberFormatException
+		// but a raw RuntimeException -- observed in production as an ArrayIndexOutOfBoundsException
+		// thrown out of Float.parseFloat (a JDK parsing edge case) while reading a ChartTechnik
+		// column. That escaped as an uncaught throwable and took the whole JVM down via the
+		// batch error handler. Treat any such parse failure as null, logging the offending
+		// column once so a systematically bad column is still surfaced without flooding the log.
+		try {
+			if (type == Integer.class) {
+				int v = rs.getInt(col);
+				return rs.wasNull() ? null : v;
+			}
+			if (type == Long.class) {
+				long v = rs.getLong(col);
+				return rs.wasNull() ? null : v;
+			}
+			if (type == Short.class) {
+				short v = rs.getShort(col);
+				return rs.wasNull() ? null : v;
+			}
+			if (type == Float.class) {
+				float v = rs.getFloat(col);
+				return rs.wasNull() ? null : v;
+			}
+		} catch (RuntimeException e) {
+			if (WARNED_NUMERIC_COLUMNS.add(type.getSimpleName() + "#" + col))
+				LOGGER.log(Level.WARNING, "nullableNum: unparseable " + type.getSimpleName() + " at column " + col
+						+ " read as null (further occurrences for this column suppressed)", e);
+			return null;
 		}
 		// handles any unanticipated type,which should never happen since nullableNum is
 		// only called for Integer, Long, Short, and Float
