@@ -87,8 +87,7 @@ public class MissingFeaturesCleanser implements IMixedDataFeatureVectorProcessor
 
 	@Override
 	public DataProcessingCategory getPreprocessingCategory() {
-		// TODO Auto-generated method stub
-		return null;
+		return DataProcessingCategory.DATA_CLEANING;
 	}
 
 	public String getMissingStringValueIndicator() {

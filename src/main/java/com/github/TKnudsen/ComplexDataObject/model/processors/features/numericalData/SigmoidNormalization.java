@@ -1,5 +1,6 @@
 package com.github.TKnudsen.ComplexDataObject.model.processors.features.numericalData;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.github.TKnudsen.ComplexDataObject.data.features.numericalData.NumericalFeature;
@@ -29,14 +30,15 @@ public class SigmoidNormalization implements INumericalFeatureVectorProcessor {
 
 	@Override
 	public DataProcessingCategory getPreprocessingCategory() {
-		// TODO Auto-generated method stub
-		return null;
+		return DataProcessingCategory.DATA_NORMALIZATION;
 	}
 
 	@Override
 	public void process(NumericalFeatureVectorContainer container) {
-		// TODO Auto-generated method stub
-
+		List<NumericalFeatureVector> data = new ArrayList<>();
+		for (NumericalFeatureVector fv : container)
+			data.add(fv);
+		process(data);
 	}
 
 }
