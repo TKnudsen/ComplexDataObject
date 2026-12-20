@@ -1,0 +1,18 @@
+{
+    "title": "ComplexDataObject: Java Data Structures and Processing Utilities",
+    "description": "ComplexDataObject is a Java library for representing real-world entities as attribute-based objects and organizing them in containers and schemas. It provides numerical and mixed-data feature vectors, distance measures, uncertainty representations, data import and export, and preprocessing utilities. The library supplies reusable foundations for data analysis, machine learning, and visual analytics applications.",
+    "upload_type": "software",
+    "license": "Apache-2.0",
+    "creators": [
+        {"name": "Bernard, Juergen"},
+        {"name": "ComplexDataObject contributors"}
+    ],
+    "keywords": [
+        "Java",
+        "data analysis",
+        "data processing",
+        "feature vectors",
+        "uncertainty",
+        "research software"
+    ]
+}
