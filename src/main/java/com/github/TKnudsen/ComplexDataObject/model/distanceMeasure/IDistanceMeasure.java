@@ -6,8 +6,12 @@ import com.github.TKnudsen.ComplexDataObject.data.interfaces.ISelfDescription;
 
 /**
  * <p>
- * Basic interface modeling distances between two objects of
- * identical type.
+ * Models distance or dissimilarity between two objects of the same type.
+ * Smaller values indicate closer objects; this is not a similarity-score contract.
+ * Measures need not satisfy every metric axiom, such as the triangle inequality.
+ * Implementations document their scale, domain restrictions and undefined-input
+ * behavior. Feature normalization and feature ordering belong to the input contract;
+ * they must not change implicitly when adapting an input representation.
  * </p>
  *
  * @version 1.02

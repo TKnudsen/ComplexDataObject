@@ -25,8 +25,24 @@ public class DoubleDistanceMeasureTools {
 		case "ManhattanDistance":
 			distFunction = new ManhattanDistanceMeasure();
 			break;
+		case "ChebyShevDistanceMeasure":
 		case "ChebyshevDistance":
 			distFunction = new ChebyshevDistance();
+			break;
+		case "SumOfSquaredErrors":
+			distFunction = new SumOfSquaredErrors();
+			break;
+		case "MeanPairedEuclideanDistance":
+			distFunction = new MeanPairedEuclideanDistance();
+			break;
+		case "CosineDistance":
+			distFunction = new CosineDistance();
+			break;
+		case "CorrelationDistance":
+			distFunction = new CorrelationDistance();
+			break;
+		case "AbsoluteCorrelationDistance":
+			distFunction = new AbsoluteCorrelationDistance();
 			break;
 		default:
 			System.err.println(
@@ -40,6 +56,8 @@ public class DoubleDistanceMeasureTools {
 	}
 
 	public static List<String> distanceMeasures() {
-		return Arrays.asList(new String[] { "EuclideanDistance", "ChebyShevDistanceMeasure", "ManhattanDistance" });
+		return Arrays.asList(new String[] { "EuclideanDistance", "ChebyshevDistance", "ManhattanDistance",
+				"SumOfSquaredErrors", "MeanPairedEuclideanDistance", "CosineDistance",
+				"CorrelationDistance", "AbsoluteCorrelationDistance" });
 	}
 }

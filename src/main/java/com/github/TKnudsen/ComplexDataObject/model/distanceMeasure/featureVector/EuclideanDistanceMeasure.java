@@ -1,42 +1,24 @@
 package com.github.TKnudsen.ComplexDataObject.model.distanceMeasure.featureVector;
 
-import java.util.List;
-
-import com.github.TKnudsen.ComplexDataObject.data.features.numericalData.NumericalFeature;
-import com.github.TKnudsen.ComplexDataObject.data.features.numericalData.NumericalFeatureVector;
-import com.github.TKnudsen.ComplexDataObject.model.distanceMeasure.IDistanceMeasure;
-
 /**
  * <p>
- * Euclidean's Distance Measure for NumericalFeatureVectors
+ * Euclidean distance for numerical feature vectors, delegating to the array
+ * implementation. Coordinates must have equal lengths and matching feature order;
+ * unmatched dimensions are never silently discarded.
  * </p>
  *
  * @version 1.04
  * @since 2012
  */
-public class EuclideanDistanceMeasure implements IDistanceMeasure<NumericalFeatureVector> {
+public class EuclideanDistanceMeasure extends NumericalFeatureVectorDistanceMeasure {
 
 	/**
 	 * 
 	 */
 	private static final long serialVersionUID = -2728016822703430883L;
 
-	@Override
-	public double getDistance(NumericalFeatureVector o1, NumericalFeatureVector o2) {
-		List<NumericalFeature> featuresO1 = o1.getVectorRepresentation();
-		List<NumericalFeature> featuresO2 = o2.getVectorRepresentation();
-
-		double d = 0;
-		for (int i = 0; i < Math.min(featuresO1.size(), featuresO2.size()); i++)
-			d += Math.pow(featuresO1.get(i).doubleValue() - featuresO2.get(i).doubleValue(), 2);
-		d = Math.sqrt(d);
-
-		return d;
-	}
-
-	@Override
-	public double applyAsDouble(NumericalFeatureVector t, NumericalFeatureVector u) {
-		return getDistance(t, u);
+	public EuclideanDistanceMeasure() {
+		super(new com.github.TKnudsen.ComplexDataObject.model.distanceMeasure.Double.EuclideanDistanceMeasure());
 	}
 
 	@Override
@@ -46,7 +28,7 @@ public class EuclideanDistanceMeasure implements IDistanceMeasure<NumericalFeatu
 
 	@Override
 	public String getDescription() {
-		return "Euclidean distance deasure for NumericalFeatureVectors";
+		return "Euclidean distance measure for numerical feature vectors";
 	}
 
 	@Override
