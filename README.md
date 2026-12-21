@@ -7,10 +7,9 @@ Requires Java 21 or later.
 
 ## Usage
 
-The current source prepares **0.3.2**; this version has not been published yet.
-Version 0.3.1 remains the previously published release.
+The current release is **0.3.2**, available from Maven Central.
 
-Maven coordinates for the prepared version:
+Maven coordinates:
 
 ```xml
 <dependency>

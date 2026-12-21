@@ -188,8 +188,8 @@ shared array delegate returns `NaN` for null input, whereas the former
 feature-vector implementation threw. The factory still selects Euclidean distance
 by default. Callers must supply aligned feature coordinates.
 
-These CDO changes are prepared as version 0.3.2, and DMandML now declares
-that dependency. Version 0.3.2 must be published before public DMandML
-publication. Published CDO 0.3.1 remains unchanged and does not contain the
-new classes. Verification uses a temporary Maven reactor containing the
-working CDO and DMandML projects, without installing or publishing artifacts.
+These CDO changes are published in version 0.3.2, which DMandML declares
+as its dependency. Published CDO 0.3.1 remains unchanged and does not contain
+the new classes. Both projects passed full verification together; DMandML
+also passed standalone verification using an isolated Maven cache and
+CDO 0.3.2 downloaded directly from Maven Central.
