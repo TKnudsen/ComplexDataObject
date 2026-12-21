@@ -7,13 +7,16 @@ Requires Java 21 or later.
 
 ## Usage
 
-Maven coordinates:
+The current source prepares **0.3.2**; this version has not been published yet.
+Version 0.3.1 remains the previously published release.
+
+Maven coordinates for the prepared version:
 
 ```xml
 <dependency>
   <groupId>com.github.tknudsen</groupId>
   <artifactId>complex-data-object</artifactId>
-  <version>0.3.1</version>
+  <version>0.3.2</version>
 </dependency>
 ```
 

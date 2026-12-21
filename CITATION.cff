@@ -3,7 +3,7 @@ message: >-
   If you use ComplexDataObject, please cite this software using the metadata below.
 type: software
 title: "ComplexDataObject: Java Data Structures and Processing Utilities"
-version: "0.3.1"
+version: "0.3.2"
 authors:
   - family-names: "Bernard"
     given-names: "Juergen"
